@@ -1,6 +1,5 @@
-
 import type { Chapter } from "../../types/course";
-import SectionList from "./SectionList";
+
 
 interface ChapterItemProps {
   chapter: Chapter;
@@ -13,7 +12,7 @@ function ChapterItem({ chapter }: ChapterItemProps) {
 
       <p>{chapter.description}</p>
 
-      <SectionList sections={chapter.sections} />
+      
     </div>
   );
 }

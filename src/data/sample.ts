@@ -1,4 +1,4 @@
-import type { Course, Concept,Chapter,Section } from "../types/course";
+import type { Course, Concept } from "../types/course";
 
 export const sampleCourse: Course[] = [
     {

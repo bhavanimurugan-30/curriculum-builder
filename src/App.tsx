@@ -1,22 +1,28 @@
-import { BrowserRouter, Routes, Route } from "react-router-dom";
-import Layout from "./components/layout/layout";
+import { Routes, Route, Navigate } from "react-router-dom";
+
 import Dashboard from "./pages/Dashboard";
 import Courses from "./pages/Courses";
+
 import "./App.css";
 
 function App() {
   return (
-    <BrowserRouter>
-      <Routes>
-        <Route element={<Layout />}>
-          <Route path="/" element={<Dashboard />} />
-         <Route path="/courses" element={<Courses />} />
-          <Route path="/course-builder" element={<h1>Course Builder</h1>} />
-          <Route path="/concept-library" element={<h1>Concept Library</h1>} />
-          <Route path="/login" element={<h1>Login</h1>} />
-        </Route>
-      </Routes>
-    </BrowserRouter>
+    <Routes>
+      <Route
+        path="/"
+        element={<Dashboard />}
+      />
+
+      <Route
+        path="/courses"
+        element={<Courses />}
+      />
+
+      <Route
+        path="*"
+        element={<Navigate to="/" replace />}
+      />
+    </Routes>
   );
 }
 
