@@ -1,19 +1,11 @@
+import { Heading, Stack } from "@chakra-ui/react";
 import type { Chapter } from "../../types/course";
 import ChapterItem from "./ChapterItem";
-
-interface ChapterListProps {
-  chapters: Chapter[];
-}
-
-function ChapterList({ chapters }: ChapterListProps) {
-  return (
-    <div className="chapter-list">
-      <h2>Chapters</h2>
-      {chapters.map((chapter) => (
-        <ChapterItem key={chapter.id} chapter={chapter} />
-      ))}
-    </div>
-  );
-}
-
+function ChapterList({ chapters }: { chapters: Chapter[] }) 
+{ return <Stack gap={3}>
+    <Heading size="lg">Chapters</Heading>
+    {chapters.map(ch => <ChapterItem key={ch.id} 
+    chapter={ch} />)}
+    </Stack>; 
+    }
 export default ChapterList;

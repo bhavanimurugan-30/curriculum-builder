@@ -1,23 +1,83 @@
-import { sampleCourse } from "../data/sample";
+import {
+  Badge,
+  Box,
+  Card,
+  Heading,
+  HStack,
+  SimpleGrid,
+  Stack,
+  Text,
+} from "@chakra-ui/react";
+import { useCourse } from "../context/coursecontext";
 import SummaryCards from "../components/dashboard/SummaryCards";
 
 function Dashboard() {
+  const { state } = useCourse();
+
   return (
-    <div>
-      <h1>Dashboard</h1>
-      <p>Welcome to Course Curriculum Builder</p>
+    <Stack gap={7}>
+      <Box>
+        <Heading size="2xl" color="gray.800">
+          Dashboard
+        </Heading>
+        <Text color="gray.600" mt={2}>
+          Welcome to your Course Curriculum Builder workspace.
+        </Text>
+      </Box>
 
       <SummaryCards />
 
-      <h2>Courses</h2>
-      {sampleCourse.map((course) => (
-        <div key={course.id}>
-          <h3>{course.title}</h3>
-          <p>{course.description}</p>
-          <p>Difficulty: {course.difficultyLevel}</p>
-        </div>
-      ))}
-    </div>
+      <Box>
+        <HStack justify="space-between" mb={4}>
+          <Heading size="lg">Recent Courses</Heading>
+          <Badge colorPalette="blue">{state.courses.length} courses</Badge>
+        </HStack>
+
+        {state.courses.length ? (
+          <SimpleGrid columns={{ base: 1, lg: 2 }} gap={4}>
+            {state.courses.map((course) => (
+              <Card.Root
+                key={course.id}
+                bg="white"
+                border="1px solid"
+                borderColor="gray.200"
+              >
+                <Card.Body gap={3}>
+                  <HStack justify="space-between">
+                    <Heading size="md">{course.title}</Heading>
+                    <Badge
+                      colorPalette={
+                        course.difficultyLevel === "Beginner"
+                          ? "green"
+                          : course.difficultyLevel === "Intermediate"
+                            ? "orange"
+                            : "purple"
+                      }
+                    >
+                      {course.difficultyLevel}
+                    </Badge>
+                  </HStack>
+
+                  <Text color="gray.600">{course.description}</Text>
+                  <Text fontSize="sm" color="gray.500">
+                    {course.chapters.length} chapters ·{" "}
+                    {course.chapters.reduce(
+                      (total, chapter) => total + chapter.sections.length,
+                      0,
+                    )}{" "}
+                    sections
+                  </Text>
+                </Card.Body>
+              </Card.Root>
+            ))}
+          </SimpleGrid>
+        ) : (
+          <Text color="gray.500">
+            No courses available yet. Create your first course from Courses.
+          </Text>
+        )}
+      </Box>
+    </Stack>
   );
 }
 

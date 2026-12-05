@@ -1,86 +1,126 @@
+import { useState } from "react";
+import {
+  Alert,
+  Button,
+  Dialog,
+  Heading,
+  Input,
+  SimpleGrid,
+  Stack,
+  Text,
+  HStack,
+} from "@chakra-ui/react";
 
-import { sampleCourse, sampleConcepts } from "../data/sample";
+import { useCourse } from "../context/coursecontext";
+import { deleteCourse } from "../services/courseServices";
+import CourseForm from "../components/courses/CourseForm";
+import CourseCard from "../components/courses/CourseCard";
 
 function Courses() {
+  const { state, dispatch } = useCourse();
+
+  const [search, setSearch] = useState("");
+  const [deleteId, setDeleteId] = useState<string | null>(null);
+  const [errorMessage, setErrorMessage] = useState("");
+
+  const filtered = state.courses.filter((course) =>
+    course.title.toLowerCase().includes(search.toLowerCase()),
+  );
+
+  async function confirmDelete() {
+    if (!deleteId) return;
+
+    try {
+      await deleteCourse(deleteId);
+      dispatch({ type: "DELETE_COURSE", payload: deleteId });
+      setDeleteId(null);
+      setErrorMessage("");
+    } catch {
+      setErrorMessage("Could not delete course. Check JSON Server.");
+      setDeleteId(null);
+    }
+  }
+
   return (
-    <div className="courses-page">
+    <Stack gap={7}>
+      <Stack gap={1}>
+        <Heading size="2xl">Courses</Heading>
+        <Text color="gray.600">
+          Create, browse and manage your course curriculum.
+        </Text>
+      </Stack>
 
-      <div className="courses-page-header">
-        <h1>Courses</h1>
-        <p>Explore courses and their complete curriculum</p>
-      </div>
+      {errorMessage && (
+        <Alert.Root status="error">
+          <Alert.Indicator />
+          <Alert.Content>
+            <Alert.Description>{errorMessage}</Alert.Description>
+          </Alert.Content>
+        </Alert.Root>
+      )}
 
-      <div className="courses-list">
+      <CourseForm />
 
-        {sampleCourse.map((course) => (
-          <div className="course-card" key={course.id}>
+      <Stack gap={4}>
+        <HStack justify="space-between" wrap="wrap">
+          <Heading size="lg">All Courses ({filtered.length})</Heading>
+          <Input
+            maxW="280px"
+            placeholder="Search courses..."
+            value={search}
+            onChange={(event) => setSearch(event.target.value)}
+          />
+        </HStack>
 
-            <div className="course-card-top">
-              <h2>{course.title}</h2>
-              <span className="difficulty-badge">
-                {course.difficultyLevel}
-              </span>
-            </div>
+        {filtered.length ? (
+          <SimpleGrid columns={{ base: 1, xl: 2 }} gap={4}>
+            {filtered.map((course) => (
+              <CourseCard
+                key={course.id}
+                course={course}
+                onDelete={(id) => {
+                  setDeleteId(id);
+                  setErrorMessage("");
+                }}
+              />
+            ))}
+          </SimpleGrid>
+        ) : (
+          <Text color="gray.500">No matching courses found.</Text>
+        )}
+      </Stack>
 
-            <p>{course.description}</p>
+      <Dialog.Root
+        open={deleteId !== null}
+        onOpenChange={(e) => {
+          if (!e.open) setDeleteId(null);
+        }}
+        role="alertdialog"
+      >
+        <Dialog.Backdrop />
+        <Dialog.Positioner>
+          <Dialog.Content>
+            <Dialog.Header>
+              <Dialog.Title>Delete Course?</Dialog.Title>
+            </Dialog.Header>
 
-            <p>
-              <strong>Competency:</strong> {course.competency}
-            </p>
+            <Dialog.Body>
+              Are you sure you want to delete this course? This action cannot
+              be undone.
+            </Dialog.Body>
 
-            <div className="curriculum-content">
-              <h3>Course Curriculum</h3>
-
-              {course.chapters.map((chapter) => (
-                <div className="chapter-item" key={chapter.id}>
-
-                  <h4>📖 {chapter.name}</h4>
-                  <p>{chapter.description}</p>
-
-                  {chapter.sections.map((section) => (
-                    <div className="section-item" key={section.id}>
-
-                      <h5>📁 {section.name}</h5>
-                      <p>{section.description}</p>
-
-                      <span className="duration">
-                        Duration: {section.duration} hour(s)
-                      </span>
-
-                      <div className="concept-list">
-                        <h6>Concepts</h6>
-
-                        {section.conceptIds.map((id) => {
-                          const concept = sampleConcepts.find(
-                            (item) => item.id === id
-                          );
-
-                          if (!concept) return null;
-
-                          return (
-                            <div
-                              className="concept-item"
-                              key={concept.id}
-                            >
-                              <strong>{concept.title}</strong>
-                              <p>{concept.description}</p>
-                            </div>
-                          );
-                        })}
-                      </div>
-
-                    </div>
-                  ))}
-
-                </div>
-              ))}
-            </div>
-
-          </div>
-        ))}
-
-      </div>
-    </div>
+            <Dialog.Footer>
+              <Button variant="outline" onClick={() => setDeleteId(null)}>
+                Cancel
+              </Button>
+              <Button colorPalette="red" onClick={confirmDelete}>
+                Delete
+              </Button>
+            </Dialog.Footer>
+          </Dialog.Content>
+        </Dialog.Positioner>
+      </Dialog.Root>
+    </Stack>
   );
 }
 

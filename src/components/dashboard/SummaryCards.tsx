@@ -1,26 +1,26 @@
 
-import { sampleCourse } from "../../data/sample";
+import { Card, Heading, SimpleGrid, Text } from "@chakra-ui/react";
+import { useCourse } from "../../context/coursecontext";
 
 function SummaryCards() {
-  const totalCourses = sampleCourse.length;
+  const { state } = useCourse();
 
-  const totalChapters = sampleCourse.reduce(
+  const totalChapters = state.courses.reduce(
     (total, course) => total + course.chapters.length,
-    0
+    0,
   );
 
-  const totalSections = sampleCourse.reduce(
+  const totalSections = state.courses.reduce(
     (total, course) =>
       total +
       course.chapters.reduce(
-        (chapterTotal, chapter) =>
-          chapterTotal + chapter.sections.length,
-        0
+        (chapterTotal, chapter) => chapterTotal + chapter.sections.length,
+        0,
       ),
-    0
+    0,
   );
 
-  const totalConcepts = sampleCourse.reduce(
+  const totalConcepts = state.courses.reduce(
     (total, course) =>
       total +
       course.chapters.reduce(
@@ -29,35 +29,42 @@ function SummaryCards() {
           chapter.sections.reduce(
             (sectionTotal, section) =>
               sectionTotal + section.conceptIds.length,
-            0
+            0,
           ),
-        0
+        0,
       ),
-    0
+    0,
   );
 
+  const items = [
+    { title: "Total Courses", value: state.courses.length, color: "blue" },
+    { title: "Total Chapters", value: totalChapters, color: "purple" },
+    { title: "Total Sections", value: totalSections, color: "teal" },
+    { title: "Concept Attachments", value: totalConcepts, color: "orange" },
+  ];
+
   return (
-    <div className="summary-cards">
-      <div>
-        <h3>Total Courses</h3>
-        <p>{totalCourses}</p>
-      </div>
-
-      <div>
-        <h3>Total Chapters</h3>
-        <p>{totalChapters}</p>
-      </div>
-
-      <div>
-        <h3>Total Sections</h3>
-        <p>{totalSections}</p>
-      </div>
-
-      <div>
-        <h3>Total Concepts</h3>
-        <p>{totalConcepts}</p>
-      </div>
-    </div>
+    <SimpleGrid columns={{ base: 1, sm: 2, xl: 4 }} gap={4}>
+      {items.map((item) => (
+        <Card.Root
+          key={item.title}
+          bg="white"
+          border="1px solid"
+          borderColor="gray.200"
+          shadow="sm"
+          overflow="hidden"
+        >
+          <Card.Body gap={2}>
+            <Text color="gray.600" fontWeight="medium">
+              {item.title}
+            </Text>
+            <Heading size="2xl" color={`${item.color}.600`}>
+              {item.value}
+            </Heading>
+          </Card.Body>
+        </Card.Root>
+      ))}
+    </SimpleGrid>
   );
 }
 

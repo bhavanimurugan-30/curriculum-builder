@@ -1,22 +1,25 @@
-import { sampleCourse } from "../../data/sample";
+
+import { Card, Heading, SimpleGrid, Stack, Text } from "@chakra-ui/react";
+import { useCourse } from "../../context/coursecontext";
 
 function CourseList() {
+  const { state } = useCourse();
+
   return (
-    <div className="course-list">
-      <h2>Recent Courses</h2>
+    <Stack gap={3}>
+      <Heading size="lg">Recent Courses</Heading>
 
-      {sampleCourse.map((course) => (
-        <div className="course-card" key={course.id}>
-          <h3>{course.title}</h3>
-
-          <p>{course.description}</p>
-
-          <p>Difficulty: {course.difficultyLevel}</p>
-
-          <p>Chapters: {course.chapters.length}</p>
-        </div>
-      ))}
-    </div>
+      <SimpleGrid columns={{ base: 1, md: 2 }} gap={3}>
+        {state.courses.map((course) => (
+          <Card.Root key={course.id} bg="white">
+            <Card.Body>
+              <Card.Title>{course.title}</Card.Title>
+              <Text color="gray.600">{course.description}</Text>
+            </Card.Body>
+          </Card.Root>
+        ))}
+      </SimpleGrid>
+    </Stack>
   );
 }
 

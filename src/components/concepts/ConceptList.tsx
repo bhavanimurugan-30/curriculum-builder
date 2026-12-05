@@ -1,28 +1,21 @@
-
+import { Badge, Button, Card, SimpleGrid, Stack, Text } from "@chakra-ui/react";
 import type { Concept } from "../../types/course";
-
-interface ConceptListProps {
-  concepts: Concept[];
-  onAddConcept: (conceptId: string) => void;
-}
-
-function ConceptList({ concepts, onAddConcept }: ConceptListProps) {
-  return (
-    <div className="concept-list">
-      <h2>Available Concepts</h2>
-
-      {concepts.map((concept) => (
-        <div key={concept.id}>
-          <h3>{concept.title}</h3>
-          <p>{concept.description}</p>
-
-          <button onClick={() => onAddConcept(concept.id)}>
-            Add Concept
-          </button>
-        </div>
-      ))}
-    </div>
-  );
-}
-
+function ConceptList({ concepts, onAddConcept }:
+     { concepts: Concept[]; onAddConcept: (id: string) => void }) 
+     { return <Stack gap={3}>
+        <Text fontWeight="semibold">Available Concepts</Text>
+        <SimpleGrid columns={{ base: 1, lg: 2 }} gap={3}>
+            {concepts.map(c =>
+             <Card.Root key={c.id} bg="white">
+                <Card.Body gap={2}>
+                    <Badge colorPalette="blue" alignSelf="start">Concept</Badge>
+                    <Card.Title>{c.title}</Card.Title>
+                    <Text color="gray.600" fontSize="sm">{c.description}</Text>
+                    <Button size="sm" colorPalette="blue" alignSelf="start" onClick={() => onAddConcept(c.id)}>Add Concept</Button>
+                    </Card.Body>
+                    </Card.Root>)}
+                    </SimpleGrid>
+                    {!concepts.length && <Text color="gray.500">No concepts match your search.</Text>}
+                    </Stack>; 
+                    }
 export default ConceptList;
