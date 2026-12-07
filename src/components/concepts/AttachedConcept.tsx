@@ -1,11 +1,11 @@
 import { Button, Card, SimpleGrid, Stack, Text } from "@chakra-ui/react";
 import type { Concept } from "../../types/course";
-function AttachedConcepts({ concepts, onRemoveConcept }:
-     { concepts: Concept[]; onRemoveConcept: (id: string) => void })
+function AttachedConcepts({ Concepts, onRemoveConcept }:
+     { Concepts: Concept[]; onRemoveConcept: (id: string) => void })
       { return <Stack gap={3}>
-        <Text fontWeight="semibold">Attached Concepts ({concepts.length})</Text>
-        {concepts.length ? <SimpleGrid columns={{ base: 1, lg: 2 }} gap={3}>
-                {concepts.map(c => 
+        <Text fontWeight="semibold">Attached Concepts ({Concepts.length})</Text>
+        {Concepts.length ? <SimpleGrid columns={{ base: 1, lg: 2 }} gap={3}>
+                {Concepts.map(c => 
                 <Card.Root key={c.id} bg="blue.50">
                     <Card.Body gap={2}>
                         <Card.Title>{c.title}</Card.Title>
