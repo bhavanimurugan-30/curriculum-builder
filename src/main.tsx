@@ -1,20 +1,22 @@
+
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { BrowserRouter } from "react-router-dom";
+import { Provider } from "react-redux";
 import { ChakraProvider } from "@chakra-ui/react";
 
 import App from "./App";
-import { CourseProvider } from "./context/coursecontext";
+import { store } from "./store/store";
 import { system } from "./theme/system";
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
-    <ChakraProvider value={system}>
-      <BrowserRouter>
-        <CourseProvider>
+    <Provider store={store}>
+      <ChakraProvider value={system}>
+        <BrowserRouter>
           <App />
-        </CourseProvider>
-      </BrowserRouter>
-    </ChakraProvider>
+        </BrowserRouter>
+      </ChakraProvider>
+    </Provider>
   </StrictMode>
 );
