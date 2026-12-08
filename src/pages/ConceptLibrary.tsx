@@ -149,7 +149,7 @@ function ConceptLibrary() {
           />
 
           <AttachedConcepts
-            concepts={attached}
+            Concepts={attached}
             onRemoveConcept={(id) =>
               changeAttachment(id, "REMOVE_CONCEPT")
             }
