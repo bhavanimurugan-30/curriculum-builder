@@ -1,4 +1,5 @@
 import { useState } from "react";
+
 import {
   Alert,
   Button,
@@ -11,32 +12,45 @@ import {
   HStack,
 } from "@chakra-ui/react";
 
-import { useCourse } from "../context/coursecontext";
-import { deleteCourse } from "../services/courseServices";
+import { useAppSelector, useAppDispatch } from "../store/hooks";
+
+import { deleteCourse as deleteCourseAction } from "../store/courseslice";
+
+import { deleteCourse as deleteCourseApi } from "../services/courseServices";
+
 import CourseForm from "../components/courses/CourseForm";
 import CourseCard from "../components/courses/CourseCard";
 
 function Courses() {
-  const { state, dispatch } = useCourse();
+  const courses = useAppSelector(
+    (state) => state.course.courses
+  );
+
+  const dispatch = useAppDispatch();
 
   const [search, setSearch] = useState("");
   const [deleteId, setDeleteId] = useState<string | null>(null);
   const [errorMessage, setErrorMessage] = useState("");
 
-  const filtered = state.courses.filter((course) =>
-    course.title.toLowerCase().includes(search.toLowerCase()),
+  const filtered = courses.filter((course) =>
+    course.title.toLowerCase().includes(search.toLowerCase())
   );
 
   async function confirmDelete() {
     if (!deleteId) return;
 
     try {
-      await deleteCourse(deleteId);
-      dispatch({ type: "DELETE_COURSE", payload: deleteId });
+      await deleteCourseApi(deleteId);
+
+      dispatch(deleteCourseAction(deleteId));
+
       setDeleteId(null);
       setErrorMessage("");
     } catch {
-      setErrorMessage("Could not delete course. Check JSON Server.");
+      setErrorMessage(
+        "Could not delete course. Check JSON Server."
+      );
+
       setDeleteId(null);
     }
   }
@@ -45,6 +59,7 @@ function Courses() {
     <Stack gap={7}>
       <Stack gap={1}>
         <Heading size="2xl">Courses</Heading>
+
         <Text color="gray.600">
           Create, browse and manage your course curriculum.
         </Text>
@@ -54,7 +69,9 @@ function Courses() {
         <Alert.Root status="error">
           <Alert.Indicator />
           <Alert.Content>
-            <Alert.Description>{errorMessage}</Alert.Description>
+            <Alert.Description>
+              {errorMessage}
+            </Alert.Description>
           </Alert.Content>
         </Alert.Root>
       )}
@@ -63,12 +80,17 @@ function Courses() {
 
       <Stack gap={4}>
         <HStack justify="space-between" wrap="wrap">
-          <Heading size="lg">All Courses ({filtered.length})</Heading>
+          <Heading size="lg">
+            All Courses ({filtered.length})
+          </Heading>
+
           <Input
             maxW="280px"
             placeholder="Search courses..."
             value={search}
-            onChange={(event) => setSearch(event.target.value)}
+            onChange={(event) =>
+              setSearch(event.target.value)
+            }
           />
         </HStack>
 
@@ -86,7 +108,9 @@ function Courses() {
             ))}
           </SimpleGrid>
         ) : (
-          <Text color="gray.500">No matching courses found.</Text>
+          <Text color="gray.500">
+            No matching courses found.
+          </Text>
         )}
       </Stack>
 
@@ -98,22 +122,32 @@ function Courses() {
         role="alertdialog"
       >
         <Dialog.Backdrop />
+
         <Dialog.Positioner>
           <Dialog.Content>
             <Dialog.Header>
-              <Dialog.Title>Delete Course?</Dialog.Title>
+              <Dialog.Title>
+                Delete Course?
+              </Dialog.Title>
             </Dialog.Header>
 
             <Dialog.Body>
-              Are you sure you want to delete this course? This action cannot
-              be undone.
+              Are you sure you want to delete this course?
+              This action cannot be undone.
             </Dialog.Body>
 
             <Dialog.Footer>
-              <Button variant="outline" onClick={() => setDeleteId(null)}>
+              <Button
+                variant="outline"
+                onClick={() => setDeleteId(null)}
+              >
                 Cancel
               </Button>
-              <Button colorPalette="red" onClick={confirmDelete}>
+
+              <Button
+                colorPalette="red"
+                onClick={confirmDelete}
+              >
                 Delete
               </Button>
             </Dialog.Footer>

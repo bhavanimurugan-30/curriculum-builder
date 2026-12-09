@@ -1,3 +1,4 @@
+
 import {
   Badge,
   Box,
@@ -8,11 +9,13 @@ import {
   Stack,
   Text,
 } from "@chakra-ui/react";
-import { useCourse } from "../context/coursecontext";
+
+import { useAppSelector } from "../store/hooks";
 import SummaryCards from "../components/dashboard/SummaryCards";
 
 function Dashboard() {
-  const { state } = useCourse();
+  // Get courses from Redux store
+  const courses = useAppSelector((state) => state.course.courses);
 
   return (
     <Stack gap={7}>
@@ -20,6 +23,7 @@ function Dashboard() {
         <Heading size="2xl" color="gray.800">
           Dashboard
         </Heading>
+
         <Text color="gray.600" mt={2}>
           Welcome to your Course Curriculum Builder workspace.
         </Text>
@@ -30,12 +34,15 @@ function Dashboard() {
       <Box>
         <HStack justify="space-between" mb={4}>
           <Heading size="lg">Recent Courses</Heading>
-          <Badge colorPalette="blue">{state.courses.length} courses</Badge>
+
+          <Badge colorPalette="blue">
+            {courses.length} courses
+          </Badge>
         </HStack>
 
-        {state.courses.length ? (
+        {courses.length ? (
           <SimpleGrid columns={{ base: 1, lg: 2 }} gap={4}>
-            {state.courses.map((course) => (
+            {courses.map((course) => (
               <Card.Root
                 key={course.id}
                 bg="white"
@@ -44,7 +51,10 @@ function Dashboard() {
               >
                 <Card.Body gap={3}>
                   <HStack justify="space-between">
-                    <Heading size="md">{course.title}</Heading>
+                    <Heading size="md">
+                      {course.title}
+                    </Heading>
+
                     <Badge
                       colorPalette={
                         course.difficultyLevel === "Beginner"
@@ -58,12 +68,16 @@ function Dashboard() {
                     </Badge>
                   </HStack>
 
-                  <Text color="gray.600">{course.description}</Text>
+                  <Text color="gray.600">
+                    {course.description}
+                  </Text>
+
                   <Text fontSize="sm" color="gray.500">
                     {course.chapters.length} chapters ·{" "}
                     {course.chapters.reduce(
-                      (total, chapter) => total + chapter.sections.length,
-                      0,
+                      (total, chapter) =>
+                        total + chapter.sections.length,
+                      0
                     )}{" "}
                     sections
                   </Text>
