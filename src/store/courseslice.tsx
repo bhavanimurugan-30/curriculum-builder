@@ -1,22 +1,33 @@
 
 import { createSlice, type PayloadAction } from "@reduxjs/toolkit";
-import type { Course, Chapter, Section, Concept } from "../types/course";
+
+import type {
+  Course,
+  Chapter,
+  Section,
+  Concept,
+} from "../types/course";
+
+import { loadInitialData } from "./coursethunk";
 
 interface CourseState {
   courses: Course[];
   concepts: Concept[];
   loading: boolean;
+  errors: string[];
 }
 
 const initialState: CourseState = {
   courses: [],
   concepts: [],
   loading: true,
+  errors: [],
 };
 
 const courseSlice = createSlice({
   name: "course",
   initialState,
+
   reducers: {
     setCourses: (state, action: PayloadAction<Course[]>) => {
       state.courses = action.payload;
@@ -52,7 +63,10 @@ const courseSlice = createSlice({
 
     addChapter: (
       state,
-      action: PayloadAction<{ courseId: string; chapter: Chapter }>
+      action: PayloadAction<{
+        courseId: string;
+        chapter: Chapter;
+      }>
     ) => {
       const course = state.courses.find(
         c => c.id === action.payload.courseId
@@ -65,7 +79,10 @@ const courseSlice = createSlice({
 
     deleteChapter: (
       state,
-      action: PayloadAction<{ courseId: string; chapterId: string }>
+      action: PayloadAction<{
+        courseId: string;
+        chapterId: string;
+      }>
     ) => {
       const course = state.courses.find(
         c => c.id === action.payload.courseId
@@ -131,12 +148,20 @@ const courseSlice = createSlice({
         conceptId: string;
       }>
     ) => {
-      const { courseId, chapterId, sectionId, conceptId } =
-        action.payload;
+      const {
+        courseId,
+        chapterId,
+        sectionId,
+        conceptId,
+      } = action.payload;
 
       const course = state.courses.find(c => c.id === courseId);
-      const chapter = course?.chapters.find(ch => ch.id === chapterId);
-      const section = chapter?.sections.find(s => s.id === sectionId);
+      const chapter = course?.chapters.find(
+        ch => ch.id === chapterId
+      );
+      const section = chapter?.sections.find(
+        s => s.id === sectionId
+      );
 
       if (section && !section.conceptIds.includes(conceptId)) {
         section.conceptIds.push(conceptId);
@@ -152,12 +177,20 @@ const courseSlice = createSlice({
         conceptId: string;
       }>
     ) => {
-      const { courseId, chapterId, sectionId, conceptId } =
-        action.payload;
+      const {
+        courseId,
+        chapterId,
+        sectionId,
+        conceptId,
+      } = action.payload;
 
       const course = state.courses.find(c => c.id === courseId);
-      const chapter = course?.chapters.find(ch => ch.id === chapterId);
-      const section = chapter?.sections.find(s => s.id === sectionId);
+      const chapter = course?.chapters.find(
+        ch => ch.id === chapterId
+      );
+      const section = chapter?.sections.find(
+        s => s.id === sectionId
+      );
 
       if (section) {
         section.conceptIds = section.conceptIds.filter(
@@ -165,6 +198,38 @@ const courseSlice = createSlice({
         );
       }
     },
+  },
+
+  // API handling using Redux Thunk
+  extraReducers: (builder) => {
+    builder
+
+      // API loading started
+      .addCase(loadInitialData.pending, (state) => {
+        state.loading = true;
+        state.errors = [];
+      })
+
+      // API data received successfully
+      .addCase(loadInitialData.fulfilled, (state, action) => {
+        state.loading = false;
+
+       if (action.payload.courses !== null) {
+  state.courses = action.payload.courses;
+}
+
+        if (action.payload.concepts !== null) {
+          state.concepts = action.payload.concepts;
+        }
+
+        state.errors = action.payload.errors;
+      })
+
+      // API request failed unexpectedly
+      .addCase(loadInitialData.rejected, (state) => {
+        state.loading = false;
+        state.errors = ["Unable to load initial data"];
+      });
   },
 });
 
