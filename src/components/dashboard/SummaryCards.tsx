@@ -1,26 +1,35 @@
 
-import { Card, Heading, SimpleGrid, Text } from "@chakra-ui/react";
-import { useCourse } from "../../context/coursecontext";
+import {
+  Card,
+  Heading,
+  SimpleGrid,
+  Text,
+} from "@chakra-ui/react";
+
+import { useAppSelector } from "../../store/hooks";
 
 function SummaryCards() {
-  const { state } = useCourse();
-
-  const totalChapters = state.courses.reduce(
-    (total, course) => total + course.chapters.length,
-    0,
+  const courses = useAppSelector(
+    (state) => state.course.courses
   );
 
-  const totalSections = state.courses.reduce(
+  const totalChapters = courses.reduce(
+    (total, course) => total + course.chapters.length,
+    0
+  );
+
+  const totalSections = courses.reduce(
     (total, course) =>
       total +
       course.chapters.reduce(
-        (chapterTotal, chapter) => chapterTotal + chapter.sections.length,
-        0,
+        (chapterTotal, chapter) =>
+          chapterTotal + chapter.sections.length,
+        0
       ),
-    0,
+    0
   );
 
-  const totalConcepts = state.courses.reduce(
+  const totalConcepts = courses.reduce(
     (total, course) =>
       total +
       course.chapters.reduce(
@@ -29,18 +38,34 @@ function SummaryCards() {
           chapter.sections.reduce(
             (sectionTotal, section) =>
               sectionTotal + section.conceptIds.length,
-            0,
+            0
           ),
-        0,
+        0
       ),
-    0,
+    0
   );
 
   const items = [
-    { title: "Total Courses", value: state.courses.length, color: "blue" },
-    { title: "Total Chapters", value: totalChapters, color: "purple" },
-    { title: "Total Sections", value: totalSections, color: "teal" },
-    { title: "Concept Attachments", value: totalConcepts, color: "orange" },
+    {
+      title: "Total Courses",
+      value: courses.length,
+      color: "blue",
+    },
+    {
+      title: "Total Chapters",
+      value: totalChapters,
+      color: "purple",
+    },
+    {
+      title: "Total Sections",
+      value: totalSections,
+      color: "teal",
+    },
+    {
+      title: "Concept Attachments",
+      value: totalConcepts,
+      color: "orange",
+    },
   ];
 
   return (
@@ -58,6 +83,7 @@ function SummaryCards() {
             <Text color="gray.600" fontWeight="medium">
               {item.title}
             </Text>
+
             <Heading size="2xl" color={`${item.color}.600`}>
               {item.value}
             </Heading>
