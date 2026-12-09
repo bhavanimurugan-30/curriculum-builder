@@ -1,3 +1,4 @@
+
 import { useState } from "react";
 import {
   Alert,
@@ -9,8 +10,13 @@ import {
   Text,
 } from "@chakra-ui/react";
 
-import { useCourse } from "../context/coursecontext";
 import { updateCourse } from "../services/courseServices";
+
+import { useAppDispatch, useAppSelector } from "../store/hooks";
+import {
+  attachConcept,
+  removeConcept,
+} from "../store/courseslice";
 
 import CurriculumTree from "../components/concepts/CurriculumTree";
 import ConceptSearch from "../components/concepts/ConceptSearch";
@@ -18,7 +24,11 @@ import ConceptList from "../components/concepts/ConceptList";
 import AttachedConcepts from "../components/concepts/AttachedConcept";
 
 function ConceptLibrary() {
-  const { state, dispatch } = useCourse();
+  const dispatch = useAppDispatch();
+
+  // Get data from Redux store
+  const courses = useAppSelector((state) => state.course.courses);
+  const concepts = useAppSelector((state) => state.course.concepts);
 
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedSectionId, setSelectedSectionId] = useState("section-1");
@@ -26,55 +36,75 @@ function ConceptLibrary() {
 
   const [saveMessage, setSaveMessage] = useState("");
   const [saveStatus, setSaveStatus] = useState<"success" | "error">(
-    "success",
+    "success"
   );
 
-  const filtered = state.concepts.filter((concept) =>
-    concept.title.toLowerCase().includes(searchTerm.toLowerCase()),
+  // Search concepts
+  const filtered = concepts.filter((concept) =>
+    concept.title.toLowerCase().includes(searchTerm.toLowerCase())
   );
 
-  const selected = state.courses
+  // Find selected section
+  const selected = courses
     .flatMap((course) => course.chapters)
     .flatMap((chapter) => chapter.sections)
     .find((section) => section.id === selectedSectionId);
 
-  const attached = state.concepts.filter((concept) =>
-    selected?.conceptIds.includes(concept.id),
+  // Find concepts attached to selected section
+  const attached = concepts.filter((concept) =>
+    selected?.conceptIds.includes(concept.id)
   );
 
-  function changeAttachment(
-    conceptId: string,
-    type: "ATTACH_CONCEPT" | "REMOVE_CONCEPT",
-  ) {
-    const course = state.courses.find((c) =>
-      c.chapters.some((ch) =>
-        ch.sections.some((s) => s.id === selectedSectionId),
-      ),
+  // Find the course and chapter containing the selected section
+  function getSelectedCourse() {
+    return courses.find((course) =>
+      course.chapters.some((chapter) =>
+        chapter.sections.some(
+          (section) => section.id === selectedSectionId
+        )
+      )
     );
-
-    const chapter = course?.chapters.find((ch) =>
-      ch.sections.some((s) => s.id === selectedSectionId),
-    );
-
-    if (course && chapter) {
-      dispatch({
-        type,
-        payload: {
-          courseId: course.id,
-          chapterId: chapter.id,
-          sectionId: selectedSectionId,
-          conceptId,
-        },
-      });
-    }
   }
 
+  function getSelectedChapterId() {
+    const course = getSelectedCourse();
+
+    return course?.chapters.find((chapter) =>
+      chapter.sections.some(
+        (section) => section.id === selectedSectionId
+      )
+    )?.id;
+  }
+
+  // Attach or remove a concept
+  function changeAttachment(
+    conceptId: string,
+    type: "attach" | "remove"
+  ) {
+    const course = getSelectedCourse();
+    const chapterId = getSelectedChapterId();
+
+    if (!course || !chapterId) return;
+
+    const payload = {
+      courseId: course.id,
+      chapterId,
+      sectionId: selectedSectionId,
+      conceptId,
+    };
+
+    if (type === "attach") {
+      dispatch(attachConcept(payload));
+    } else {
+      dispatch(removeConcept(payload));
+    }
+
+    setSaveMessage("");
+  }
+
+  // Save updated course to JSON Server
   async function saveChanges() {
-    const course = state.courses.find((c) =>
-      c.chapters.some((ch) =>
-        ch.sections.some((s) => s.id === selectedSectionId),
-      ),
-    );
+    const course = getSelectedCourse();
 
     if (!course) return;
 
@@ -83,12 +113,13 @@ function ConceptLibrary() {
 
     try {
       await updateCourse(course);
+
       setSaveStatus("success");
       setSaveMessage("Concept attachments saved successfully.");
     } catch {
       setSaveStatus("error");
       setSaveMessage(
-        "Could not save changes. Check that JSON Server is running.",
+        "Could not save changes. Check that JSON Server is running."
       );
     } finally {
       setSaving(false);
@@ -99,6 +130,7 @@ function ConceptLibrary() {
     <Stack gap={6}>
       <Box>
         <Heading size="2xl">Concept Library</Heading>
+
         <Text color="gray.600" mt={2}>
           Browse reusable concepts and attach them to curriculum sections.
         </Text>
@@ -132,7 +164,8 @@ function ConceptLibrary() {
             </Text>
 
             <Text color="gray.600">
-              {selected?.name ?? "Choose a section from the curriculum tree"}
+              {selected?.name ??
+                "Choose a section from the curriculum tree"}
             </Text>
           </Box>
         </Stack>
@@ -145,14 +178,12 @@ function ConceptLibrary() {
 
           <ConceptList
             concepts={filtered}
-            onAddConcept={(id) => changeAttachment(id, "ATTACH_CONCEPT")}
+            onAddConcept={(id) => changeAttachment(id, "attach")}
           />
 
           <AttachedConcepts
             Concepts={attached}
-            onRemoveConcept={(id) =>
-              changeAttachment(id, "REMOVE_CONCEPT")
-            }
+            onRemoveConcept={(id) => changeAttachment(id, "remove")}
           />
 
           <Button
