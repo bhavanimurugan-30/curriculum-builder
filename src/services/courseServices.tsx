@@ -1,5 +1,5 @@
 import type { Course, Concept } from "../types/course";
-const API = "http://localhost:3000";
+const API = "http://localhost:3001";
 async function request<T>(path: string, options?: RequestInit): Promise<T> {
   const response = await fetch(`${API}${path}`, { ...options, headers: { "Content-Type": "application/json", ...options?.headers } });
   if (!response.ok) throw new Error(`Request failed: ${response.status}`);
