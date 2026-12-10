@@ -1,4 +1,3 @@
-
 import { useEffect } from "react";
 import { Routes, Route, Navigate } from "react-router-dom";
 
@@ -26,14 +25,15 @@ function App() {
         <Route path="/courses" element={<Courses />} />
 
         <Route
-          path="/coursebuilder"
-          element={<CourseBuilder />}
-        />
+  path="/coursebuilder/:courseId"
+  element={<CourseBuilder />}
+/>
 
         <Route
           path="/conceptlibrary"
           element={<ConceptLibrary />}
         />
+        
 
         <Route
           path="*"

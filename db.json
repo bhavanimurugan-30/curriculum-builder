@@ -4,7 +4,7 @@
       "id": "course-1",
       "title": "Respiration",
       "description": "Understand respiration and energy production in living organisms.",
-      "difficultyLevel": "Beginner",
+      "difficultyLevel": "Intermediate",
       "competency": "Understand respiratory processes and energy production.",
       "chapters": [
         {
@@ -18,13 +18,94 @@
               "description": "Understand respiration and its importance.",
               "duration": 1,
               "conceptIds": [
-                "concept-1",
-                "concept-2"
+                "concept-1"
+              ]
+            },
+            {
+              "id": "6fc385f0-99a7-4bc9-bb83-7ec6fbbdd1e5",
+              "name": "s2",
+              "description": "",
+              "duration": 1,
+              "conceptIds": []
+            }
+          ]
+        },
+        {
+          "id": "4404c25b-47c6-4585-acfb-25859430fff9",
+          "name": "chpter 3",
+          "description": "",
+          "sections": [
+            {
+              "id": "75ace7c3-ecbb-491d-b846-1d3af0c4bf91",
+              "name": "section 2",
+              "description": "",
+              "duration": 1,
+              "conceptIds": [
+                "concept-1"
               ]
             }
           ]
         }
       ]
+    },
+    {
+      "id": "ygHpeRR6vAE",
+      "title": "React",
+      "description": "hii",
+      "difficultyLevel": "Advanced",
+      "competency": "used in frontend",
+      "chapters": [
+        {
+          "id": "9965e0b2-8567-4fd7-82ff-0e67bb07fc83",
+          "name": "chapter 1",
+          "description": "",
+          "sections": [
+            {
+              "id": "48c1ec7e-35a6-4207-9331-6a7e40160e0b",
+              "name": "section 1",
+              "description": "",
+              "duration": 1,
+              "conceptIds": []
+            }
+          ]
+        },
+        {
+          "id": "ada077f2-525f-464a-a715-e8a3e1d1e65b",
+          "name": "c1",
+          "description": "",
+          "sections": [
+            {
+              "id": "5c62b437-27ee-4321-a286-6e7a444f13bf",
+              "name": "s1",
+              "description": "",
+              "duration": 1,
+              "conceptIds": []
+            }
+          ]
+        },
+        {
+          "id": "c2e7ab8e-7e25-4687-9ee6-99f0a179494c",
+          "name": "chapter 3",
+          "description": "",
+          "sections": [
+            {
+              "id": "e851297e-f650-4b93-a7a6-f512d3b4ea75",
+              "name": "s3",
+              "description": "",
+              "duration": 1,
+              "conceptIds": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "LOt-1HdiPCU",
+      "title": "redux toolkit",
+      "description": "usedispatch",
+      "difficultyLevel": "Intermediate",
+      "competency": "used in frontend",
+      "chapters": []
     }
   ],
   "concepts": [
