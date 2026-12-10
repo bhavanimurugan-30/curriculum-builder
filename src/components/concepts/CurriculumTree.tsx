@@ -3,7 +3,6 @@ import {
   Accordion,
   Box,
   Button,
-  Heading,
   Stack,
   Text,
 } from "@chakra-ui/react";
@@ -24,57 +23,56 @@ function CurriculumTree({
   );
 
   return (
-    <Box
-      bg="white"
-      p={4}
-      borderRadius="lg"
-      border="1px solid"
-      borderColor="gray.200"
-    >
-      <Heading size="md" mb={3}>
-        Curriculum Structure
-      </Heading>
-
+    <Box>
       {courses.length > 0 ? (
         <Accordion.Root collapsible multiple>
           {courses.map((course) => (
-            <Accordion.Item key={course.id} value={course.id}>
+            <Accordion.Item
+              key={course.id}
+              value={course.id}
+            >
               <Accordion.ItemTrigger>
                 <Accordion.ItemIndicator />
 
-                <Text fontWeight="semibold">
+                <Text fontWeight="semibold" color="gray.800">
                   {course.title}
                 </Text>
               </Accordion.ItemTrigger>
 
               <Accordion.ItemContent>
                 <Accordion.ItemBody>
-                  <Stack gap={2}>
+                  <Stack gap={3}>
                     {course.chapters.map((chapter) => (
                       <Box key={chapter.id} pl={3}>
-                        <Text fontWeight="medium" mb={1}>
+                        <Text
+                          fontWeight="medium"
+                          color="gray.700"
+                          mb={2}
+                        >
                           {chapter.name}
                         </Text>
 
-                        {chapter.sections.map((section) => (
-                          <Button
-                            key={section.id}
-                            size="sm"
-                            w="100%"
-                            justifyContent="start"
-                            variant={
-                              selectedSectionId === section.id
-                                ? "solid"
-                                : "ghost"
-                            }
-                            colorPalette="blue"
-                            onClick={() =>
-                              onSelectSection(section.id)
-                            }
-                          >
-                            {section.name}
-                          </Button>
-                        ))}
+                        <Stack gap={1}>
+                          {chapter.sections.map((section) => (
+                            <Button
+                              key={section.id}
+                              size="sm"
+                              w="100%"
+                              justifyContent="start"
+                              variant={
+                                selectedSectionId === section.id
+                                  ? "subtle"
+                                  : "ghost"
+                              }
+                              colorPalette="blue"
+                              onClick={() =>
+                                onSelectSection(section.id)
+                              }
+                            >
+                              {section.name}
+                            </Button>
+                          ))}
+                        </Stack>
                       </Box>
                     ))}
                   </Stack>
@@ -84,7 +82,7 @@ function CurriculumTree({
           ))}
         </Accordion.Root>
       ) : (
-        <Text color="gray.500">
+        <Text color="gray.500" fontSize="sm">
           No courses available. Create a course first.
         </Text>
       )}

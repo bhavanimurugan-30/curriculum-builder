@@ -1,3 +1,4 @@
+
 import { useState } from "react";
 
 import {
@@ -18,6 +19,8 @@ import { deleteCourse as deleteCourseAction } from "../store/courseslice";
 
 import { deleteCourse as deleteCourseApi } from "../services/courseServices";
 
+import type { Course } from "../types/course";
+
 import CourseForm from "../components/courses/CourseForm";
 import CourseCard from "../components/courses/CourseCard";
 
@@ -31,6 +34,7 @@ function Courses() {
   const [search, setSearch] = useState("");
   const [deleteId, setDeleteId] = useState<string | null>(null);
   const [errorMessage, setErrorMessage] = useState("");
+  const [editingCourse, setEditingCourse] = useState<Course | null>(null);
 
   const filtered = courses.filter((course) =>
     course.title.toLowerCase().includes(search.toLowerCase())
@@ -43,6 +47,10 @@ function Courses() {
       await deleteCourseApi(deleteId);
 
       dispatch(deleteCourseAction(deleteId));
+
+      if (editingCourse?.id === deleteId) {
+        setEditingCourse(null);
+      }
 
       setDeleteId(null);
       setErrorMessage("");
@@ -76,7 +84,10 @@ function Courses() {
         </Alert.Root>
       )}
 
-      <CourseForm />
+      <CourseForm
+        editingCourse={editingCourse}
+        onCancelEdit={() => setEditingCourse(null)}
+      />
 
       <Stack gap={4}>
         <HStack justify="space-between" wrap="wrap">
@@ -95,11 +106,20 @@ function Courses() {
         </HStack>
 
         {filtered.length ? (
-          <SimpleGrid columns={{ base: 1, xl: 2 }} gap={4}>
+         <SimpleGrid columns={1} gap={3}> 
             {filtered.map((course) => (
               <CourseCard
                 key={course.id}
                 course={course}
+                onEdit={(selectedCourse: Course) => {
+  setEditingCourse(selectedCourse);
+  setErrorMessage("");
+  window.scrollTo({
+    top: 0,
+    behavior: "smooth",
+  });
+}}
+                
                 onDelete={(id) => {
                   setDeleteId(id);
                   setErrorMessage("");

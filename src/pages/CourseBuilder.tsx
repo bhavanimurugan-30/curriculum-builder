@@ -1,5 +1,7 @@
 
 import { useState } from "react";
+import { useParams } from "react-router-dom";
+
 import {
   Alert,
   Badge,
@@ -11,7 +13,6 @@ import {
   Heading,
   HStack,
   Input,
-  NativeSelect,
   Stack,
   Text,
 } from "@chakra-ui/react";
@@ -31,47 +32,55 @@ type DeleteTarget =
 function CourseBuilder() {
   const dispatch = useAppDispatch();
 
-  const courses = useAppSelector((state) => state.course.courses);
+  const { courseId } = useParams<{ courseId: string }>();
 
-  const [selectedId, setSelectedId] = useState("");
+  const courses = useAppSelector(
+    (state) => state.course.courses
+  );
+
   const [chapterName, setChapterName] = useState("");
   const [sectionName, setSectionName] = useState("");
   const [sectionChapterId, setSectionChapterId] = useState("");
 
   const [chapterError, setChapterError] = useState(false);
   const [sectionError, setSectionError] = useState(false);
+
   const [showChapterForm, setShowChapterForm] = useState(false);
   const [showSectionForm, setShowSectionForm] = useState(false);
 
-  const [deleteTarget, setDeleteTarget] = useState<DeleteTarget>(null);
+  const [deleteTarget, setDeleteTarget] =
+    useState<DeleteTarget>(null);
+
   const [saveMessage, setSaveMessage] = useState("");
   const [saveError, setSaveError] = useState(false);
 
-  const course = courses.find((c) => c.id === selectedId);
+  // Get selected course from URL
+  const course = courses.find(
+    (c) => c.id === courseId
+  );
 
-async function save(updated: Course) {
-  try {
-    // First save to JSON Server
-    await updateCourse(updated);
+  // Save updated course to API and Redux
+  async function save(updated: Course) {
+    try {
+      await updateCourse(updated);
 
-    // Update Redux only after API success
-    dispatch(updateCourseState(updated));
+      dispatch(updateCourseState(updated));
 
-    setSaveError(false);
-    setSaveMessage("Changes saved successfully.");
-  } catch (error) {
-    console.error("Course save error:", error);
+      setSaveError(false);
+      setSaveMessage("Changes saved successfully.");
+    } catch (error) {
+      console.error("Course save error:", error);
 
-    setSaveError(true);
-    setSaveMessage(
-      error instanceof Error
-        ? error.message
-        : "Something went wrong while saving."
-    );
+      setSaveError(true);
+      setSaveMessage(
+        error instanceof Error
+          ? error.message
+          : "Something went wrong while saving."
+      );
+    }
   }
-}
 
-
+  // Add a new chapter
   async function addChapter() {
     if (!course) return;
 
@@ -97,6 +106,7 @@ async function save(updated: Course) {
     setShowChapterForm(false);
   }
 
+  // Add a new section
   async function addSection() {
     if (!course) return;
 
@@ -130,6 +140,7 @@ async function save(updated: Course) {
     setShowSectionForm(false);
   }
 
+  // Delete chapter or section
   async function confirmDelete() {
     if (!course || !deleteTarget) return;
 
@@ -139,7 +150,8 @@ async function save(updated: Course) {
       updated = {
         ...course,
         chapters: course.chapters.filter(
-          (chapter) => chapter.id !== deleteTarget.chapterId
+          (chapter) =>
+            chapter.id !== deleteTarget.chapterId
         ),
       };
     } else {
@@ -150,7 +162,8 @@ async function save(updated: Course) {
             ? {
                 ...chapter,
                 sections: chapter.sections.filter(
-                  (section) => section.id !== deleteTarget.sectionId
+                  (section) =>
+                    section.id !== deleteTarget.sectionId
                 ),
               }
             : chapter
@@ -164,69 +177,62 @@ async function save(updated: Course) {
 
   return (
     <Stack gap={6}>
+      {/* Page Header */}
       <Box>
-        <Heading size="2xl">Course Builder</Heading>
+        <Heading size="2xl" color="#353044">
+          Course Builder
+        </Heading>
+
         <Text color="gray.600" mt={2}>
           Organize courses into chapters and sections.
         </Text>
       </Box>
 
+      {/* Save Message */}
       {saveMessage && (
         <Alert.Root status={saveError ? "error" : "success"}>
           <Alert.Indicator />
           <Alert.Content>
-            <Alert.Description>{saveMessage}</Alert.Description>
+            <Alert.Description>
+              {saveMessage}
+            </Alert.Description>
           </Alert.Content>
         </Alert.Root>
       )}
 
-      <Card.Root>
-        <Card.Body>
-          <Field.Root>
-            <Field.Label>Select a course</Field.Label>
-
-            <NativeSelect.Root>
-              <NativeSelect.Field
-                value={selectedId}
-                onChange={(e) => setSelectedId(e.target.value)}
-              >
-                <option value="">Choose a course</option>
-
-                {courses.map((c) => (
-                  <option key={c.id} value={c.id}>
-                    {c.title}
-                  </option>
-                ))}
-              </NativeSelect.Field>
-
-              <NativeSelect.Indicator />
-            </NativeSelect.Root>
-          </Field.Root>
-        </Card.Body>
-      </Card.Root>
-
       {course ? (
         <Stack gap={5}>
-          <Card.Root>
+          {/* Selected Course Details */}
+          <Card.Root
+            bg="#E8F7F2"
+            border="1px solid"
+            borderColor="#CDEADF"
+            borderRadius="xl"
+            boxShadow="sm"
+          >
             <Card.Body gap={3}>
               <HStack justify="space-between">
-                <Heading size="lg">{course.title}</Heading>
+                <Heading size="lg" color="#28765B">
+                  {course.title}
+                </Heading>
 
-                <Badge colorPalette="blue">
+                <Badge colorPalette="teal">
                   {course.difficultyLevel}
                 </Badge>
               </HStack>
 
-              <Text color="gray.600">{course.description}</Text>
+              <Text color="gray.600">
+                {course.description}
+              </Text>
 
-              <Text fontSize="sm">
+              <Text fontSize="sm" color="#527C6C">
                 Competency: {course.competency}
               </Text>
 
               {!showChapterForm ? (
                 <Button
                   alignSelf="start"
-                  colorPalette="blue"
+                  colorPalette="teal"
                   onClick={() => setShowChapterForm(true)}
                 >
                   + Add Chapter
@@ -237,6 +243,7 @@ async function save(updated: Course) {
                     <Field.Label>Chapter Name</Field.Label>
 
                     <Input
+                      bg="white"
                       placeholder="Enter chapter name"
                       value={chapterName}
                       onChange={(e) => {
@@ -253,7 +260,10 @@ async function save(updated: Course) {
                   </Field.Root>
 
                   <HStack>
-                    <Button colorPalette="blue" onClick={addChapter}>
+                    <Button
+                      colorPalette="teal"
+                      onClick={addChapter}
+                    >
                       Add Chapter
                     </Button>
 
@@ -273,19 +283,32 @@ async function save(updated: Course) {
             </Card.Body>
           </Card.Root>
 
+          {/* Course Summary */}
           <CourseSummary course={course} />
 
+          {/* Chapters and Sections */}
           {course.chapters.map((chapter, index) => (
-            <Card.Root key={chapter.id} borderWidth="1px">
-              <Card.Header>
+            <Card.Root
+              key={chapter.id}
+              bg="#FCEDEF"
+              border="1px solid"
+              borderColor="#F2D9DF"
+              borderRadius="xl"
+              boxShadow="sm"
+            >
+              <Card.Header
+                borderBottom="1px solid"
+                borderColor="#F2D9DF"
+              >
                 <HStack justify="space-between">
                   <Box>
-                    <Card.Title>
+                    <Card.Title color="#8F5365">
                       Chapter {index + 1}: {chapter.name}
                     </Card.Title>
 
-                    <Card.Description>
-                      {chapter.description || "No description added"}
+                    <Card.Description color="#A47783">
+                      {chapter.description ||
+                        "No description added"}
                     </Card.Description>
                   </Box>
 
@@ -306,8 +329,12 @@ async function save(updated: Course) {
               </Card.Header>
 
               <Card.Body gap={3}>
+                {/* Section Header */}
                 <HStack justify="space-between">
-                  <Text fontWeight="semibold">
+                  <Text
+                    fontWeight="semibold"
+                    color="#8F5365"
+                  >
                     Sections ({chapter.sections.length})
                   </Text>
 
@@ -326,64 +353,82 @@ async function save(updated: Course) {
                   </Button>
                 </HStack>
 
+                {/* Add Section Form */}
                 {showSectionForm &&
                   sectionChapterId === chapter.id && (
-                    <Stack gap={2}>
-                      <Field.Root invalid={sectionError}>
-                        <Field.Label>Section Name</Field.Label>
+                    <Box
+                      bg="white"
+                      p={4}
+                      borderRadius="lg"
+                      border="1px solid"
+                      borderColor="#D6E4F5"
+                    >
+                      <Stack gap={2}>
+                        <Field.Root invalid={sectionError}>
+                          <Field.Label>Section Name</Field.Label>
 
-                        <Input
-                          placeholder="Enter section name"
-                          value={sectionName}
-                          onChange={(e) => {
-                            setSectionName(e.target.value);
-                            setSectionError(false);
-                          }}
-                        />
+                          <Input
+                            placeholder="Enter section name"
+                            value={sectionName}
+                            onChange={(e) => {
+                              setSectionName(e.target.value);
+                              setSectionError(false);
+                            }}
+                          />
 
-                        {sectionError && (
-                          <Field.ErrorText>
-                            Section name is required.
-                          </Field.ErrorText>
-                        )}
-                      </Field.Root>
+                          {sectionError && (
+                            <Field.ErrorText>
+                              Section name is required.
+                            </Field.ErrorText>
+                          )}
+                        </Field.Root>
 
-                      <HStack>
-                        <Button
-                          colorPalette="blue"
-                          onClick={addSection}
-                        >
-                          Add Section
-                        </Button>
+                        <HStack>
+                          <Button
+                            colorPalette="blue"
+                            onClick={addSection}
+                          >
+                            Add Section
+                          </Button>
 
-                        <Button
-                          variant="outline"
-                          onClick={() => {
-                            setShowSectionForm(false);
-                            setSectionName("");
-                            setSectionError(false);
-                          }}
-                        >
-                          Cancel
-                        </Button>
-                      </HStack>
-                    </Stack>
+                          <Button
+                            variant="outline"
+                            onClick={() => {
+                              setShowSectionForm(false);
+                              setSectionName("");
+                              setSectionError(false);
+                            }}
+                          >
+                            Cancel
+                          </Button>
+                        </HStack>
+                      </Stack>
+                    </Box>
                   )}
 
+                {/* Display Sections */}
                 {chapter.sections.map((section) => (
                   <HStack
                     key={section.id}
-                    p={3}
-                    bg="gray.50"
-                    borderRadius="md"
+                    p={4}
+                    bg="#EAF2FC"
+                    border="1px solid"
+                    borderColor="#D6E4F5"
+                    borderRadius="lg"
                     justify="space-between"
                   >
                     <Box>
-                      <Text fontWeight="medium">
+                      <Text
+                        fontWeight="semibold"
+                        color="#416A9E"
+                      >
                         {section.name}
                       </Text>
 
-                      <Text fontSize="sm" color="gray.600">
+                      <Text
+                        fontSize="sm"
+                        color="#526F99"
+                      >
                         {section.duration} hour(s) ·{" "}
                         {section.conceptIds.length} concepts
                       </Text>
@@ -407,7 +452,7 @@ async function save(updated: Course) {
                 ))}
 
                 {!chapter.sections.length && (
-                  <Text color="gray.500" fontSize="sm">
+                  <Text color="#A47783" fontSize="sm">
                     No sections yet.
                   </Text>
                 )}
@@ -423,10 +468,11 @@ async function save(updated: Course) {
         </Stack>
       ) : (
         <Text color="gray.500">
-          Select a course to view and manage its curriculum.
+          Course not found. Please go back to Courses and try again.
         </Text>
       )}
 
+      {/* Delete Confirmation Dialog */}
       <Dialog.Root
         open={deleteTarget !== null}
         onOpenChange={(e) => {
@@ -439,7 +485,9 @@ async function save(updated: Course) {
         <Dialog.Positioner>
           <Dialog.Content>
             <Dialog.Header>
-              <Dialog.Title>Confirm removal</Dialog.Title>
+              <Dialog.Title>
+                Confirm removal
+              </Dialog.Title>
             </Dialog.Header>
 
             <Dialog.Body>
@@ -456,7 +504,10 @@ async function save(updated: Course) {
                 Cancel
               </Button>
 
-              <Button colorPalette="red" onClick={confirmDelete}>
+              <Button
+                colorPalette="red"
+                onClick={confirmDelete}
+              >
                 Remove
               </Button>
             </Dialog.Footer>

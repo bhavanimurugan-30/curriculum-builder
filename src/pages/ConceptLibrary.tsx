@@ -1,5 +1,6 @@
 
 import { useState } from "react";
+
 import {
   Alert,
   Box,
@@ -8,11 +9,15 @@ import {
   SimpleGrid,
   Stack,
   Text,
+  HStack,
+  Card,
+  Badge,
 } from "@chakra-ui/react";
 
 import { updateCourse } from "../services/courseServices";
 
 import { useAppDispatch, useAppSelector } from "../store/hooks";
+
 import {
   attachConcept,
   removeConcept,
@@ -26,22 +31,30 @@ import AttachedConcepts from "../components/concepts/AttachedConcept";
 function ConceptLibrary() {
   const dispatch = useAppDispatch();
 
-  // Get data from Redux store
-  const courses = useAppSelector((state) => state.course.courses);
-  const concepts = useAppSelector((state) => state.course.concepts);
+  const courses = useAppSelector(
+    (state) => state.course.courses
+  );
+
+  const concepts = useAppSelector(
+    (state) => state.course.concepts
+  );
 
   const [searchTerm, setSearchTerm] = useState("");
-  const [selectedSectionId, setSelectedSectionId] = useState("section-1");
+  const [selectedSectionId, setSelectedSectionId] =
+    useState("section-1");
+
   const [saving, setSaving] = useState(false);
 
   const [saveMessage, setSaveMessage] = useState("");
-  const [saveStatus, setSaveStatus] = useState<"success" | "error">(
-    "success"
-  );
+  const [saveStatus, setSaveStatus] = useState<
+    "success" | "error"
+  >("success");
 
   // Search concepts
   const filtered = concepts.filter((concept) =>
-    concept.title.toLowerCase().includes(searchTerm.toLowerCase())
+    concept.title
+      .toLowerCase()
+      .includes(searchTerm.toLowerCase())
   );
 
   // Find selected section
@@ -50,12 +63,12 @@ function ConceptLibrary() {
     .flatMap((chapter) => chapter.sections)
     .find((section) => section.id === selectedSectionId);
 
-  // Find concepts attached to selected section
+  // Find attached concepts
   const attached = concepts.filter((concept) =>
     selected?.conceptIds.includes(concept.id)
   );
 
-  // Find the course and chapter containing the selected section
+  // Find selected course
   function getSelectedCourse() {
     return courses.find((course) =>
       course.chapters.some((chapter) =>
@@ -66,6 +79,7 @@ function ConceptLibrary() {
     );
   }
 
+  // Find selected chapter
   function getSelectedChapterId() {
     const course = getSelectedCourse();
 
@@ -76,7 +90,7 @@ function ConceptLibrary() {
     )?.id;
   }
 
-  // Attach or remove a concept
+  // Attach or remove concept
   function changeAttachment(
     conceptId: string,
     type: "attach" | "remove"
@@ -102,7 +116,7 @@ function ConceptLibrary() {
     setSaveMessage("");
   }
 
-  // Save updated course to JSON Server
+  // Save changes
   async function saveChanges() {
     const course = getSelectedCourse();
 
@@ -115,7 +129,9 @@ function ConceptLibrary() {
       await updateCourse(course);
 
       setSaveStatus("success");
-      setSaveMessage("Concept attachments saved successfully.");
+      setSaveMessage(
+        "Concept attachments saved successfully."
+      );
     } catch {
       setSaveStatus("error");
       setSaveMessage(
@@ -128,66 +144,271 @@ function ConceptLibrary() {
 
   return (
     <Stack gap={6}>
+      {/* Page Header */}
       <Box>
-        <Heading size="2xl">Concept Library</Heading>
+        <Heading size="2xl" color="gray.800">
+          Concept Library
+        </Heading>
 
         <Text color="gray.600" mt={2}>
           Browse reusable concepts and attach them to curriculum sections.
         </Text>
       </Box>
 
+      {/* Summary Cards */}
+      <SimpleGrid columns={{ base: 1, sm: 3 }} gap={4}>
+        <Card.Root
+          bg="#EAF7F3"
+          border="1px solid"
+          borderColor="#CDE9DF"
+          borderRadius="xl"
+          shadow="sm"
+        >
+          <Card.Body>
+            <Text color="gray.600" fontSize="sm">
+              Total Courses
+            </Text>
+
+            <Heading size="2xl" color="gray.800" mt={1}>
+              {courses.length}
+            </Heading>
+
+            <Text color="gray.600" fontSize="xs" mt={1}>
+              Available courses
+            </Text>
+          </Card.Body>
+        </Card.Root>
+
+        <Card.Root
+          bg="#F2EDFA"
+          border="1px solid"
+          borderColor="#E2D5F2"
+          borderRadius="xl"
+          shadow="sm"
+        >
+          <Card.Body>
+            <Text color="gray.600" fontSize="sm">
+              Available Concepts
+            </Text>
+
+            <Heading size="2xl" color="gray.800" mt={1}>
+              {concepts.length}
+            </Heading>
+
+            <Text color="gray.600" fontSize="xs" mt={1}>
+              Reusable learning concepts
+            </Text>
+          </Card.Body>
+        </Card.Root>
+
+        <Card.Root
+          bg="#FCEFF2"
+          border="1px solid"
+          borderColor="#F3D9E0"
+          borderRadius="xl"
+          shadow="sm"
+        >
+          <Card.Body>
+            <Text color="gray.600" fontSize="sm">
+              Attached Concepts
+            </Text>
+
+            <Heading size="2xl" color="gray.800" mt={1}>
+              {attached.length}
+            </Heading>
+
+            <Text color="gray.600" fontSize="xs" mt={1}>
+              In selected section
+            </Text>
+          </Card.Body>
+        </Card.Root>
+      </SimpleGrid>
+
+      {/* Save Message */}
       {saveMessage && (
-        <Alert.Root status={saveStatus}>
+        <Alert.Root
+          status={saveStatus}
+          borderRadius="lg"
+        >
           <Alert.Indicator />
           <Alert.Content>
-            <Alert.Description>{saveMessage}</Alert.Description>
+            <Alert.Description>
+              {saveMessage}
+            </Alert.Description>
           </Alert.Content>
         </Alert.Root>
       )}
 
-      <SimpleGrid columns={{ base: 1, xl: 2 }} gap={5}>
+      {/* Main Content */}
+      <SimpleGrid
+        columns={{ base: 1, xl: 2 }}
+        gap={5}
+        alignItems="start"
+      >
+        {/* Left Side - Curriculum */}
         <Stack gap={4}>
-          <CurriculumTree
-            selectedSectionId={selectedSectionId}
-            onSelectSection={setSelectedSectionId}
-          />
-
-          <Box
+          <Card.Root
             bg="white"
-            p={4}
-            borderRadius="lg"
             border="1px solid"
             borderColor="gray.200"
+            borderRadius="xl"
+            shadow="sm"
           >
-            <Text fontWeight="semibold" mb={2}>
-              Selected section
-            </Text>
+            <Card.Header pb={2}>
+              <HStack justify="space-between">
+                <Box>
+                  <Heading size="md" color="gray.800">
+                    Curriculum Structure
+                  </Heading>
 
-            <Text color="gray.600">
-              {selected?.name ??
-                "Choose a section from the curriculum tree"}
-            </Text>
-          </Box>
+                  <Text color="gray.500" fontSize="sm" mt={1}>
+                    Select a section to manage its concepts.
+                  </Text>
+                </Box>
+
+                <Badge colorPalette="green" variant="subtle">
+                  Courses
+                </Badge>
+              </HStack>
+            </Card.Header>
+
+            <Card.Body>
+              <CurriculumTree
+                selectedSectionId={selectedSectionId}
+                onSelectSection={(id) => {
+                  setSelectedSectionId(id);
+                  setSaveMessage("");
+                }}
+              />
+            </Card.Body>
+          </Card.Root>
+
+          {/* Selected Section */}
+          <Card.Root
+            bg="#F2EDFA"
+            border="1px solid"
+            borderColor="#E2D5F2"
+            borderRadius="xl"
+            shadow="sm"
+          >
+            <Card.Body>
+              <HStack justify="space-between" mb={2}>
+                <Text
+                  fontWeight="semibold"
+                  color="gray.700"
+                >
+                  Selected Section
+                </Text>
+
+                <Badge colorPalette="purple" variant="subtle">
+                  Active
+                </Badge>
+              </HStack>
+
+              <Heading size="md" color="gray.800">
+                {selected?.name ?? "No section selected"}
+              </Heading>
+
+              <Text color="gray.600" fontSize="sm" mt={2}>
+                {selected
+                  ? "Manage the concepts attached to this section."
+                  : "Choose a section from the curriculum structure."}
+              </Text>
+            </Card.Body>
+          </Card.Root>
         </Stack>
 
+        {/* Right Side - Concepts */}
         <Stack gap={4}>
-          <ConceptSearch
-            searchTerm={searchTerm}
-            onSearchChange={setSearchTerm}
-          />
+          {/* Search */}
+          <Card.Root
+            bg="white"
+            border="1px solid"
+            borderColor="gray.200"
+            borderRadius="xl"
+            shadow="sm"
+          >
+            <Card.Body gap={2}>
+              <Heading size="md" color="gray.800">
+                Find Concepts
+              </Heading>
 
-          <ConceptList
-            concepts={filtered}
-            onAddConcept={(id) => changeAttachment(id, "attach")}
-          />
+              <Text color="gray.500" fontSize="sm">
+                Search and discover reusable concepts.
+              </Text>
 
-          <AttachedConcepts
-            Concepts={attached}
-            onRemoveConcept={(id) => changeAttachment(id, "remove")}
-          />
+              <ConceptSearch
+                searchTerm={searchTerm}
+                onSearchChange={setSearchTerm}
+              />
+            </Card.Body>
+          </Card.Root>
 
+          {/* Available Concepts */}
+          <Card.Root
+            bg="#EAF7F3"
+            border="1px solid"
+            borderColor="#CDE9DF"
+            borderRadius="xl"
+            shadow="sm"
+          >
+            <Card.Header pb={2}>
+              <HStack justify="space-between">
+                <Heading size="md" color="gray.800">
+                  Available Concepts
+                </Heading>
+
+                <Badge colorPalette="green">
+                  {filtered.length}
+                </Badge>
+              </HStack>
+            </Card.Header>
+
+            <Card.Body>
+              <ConceptList
+                concepts={filtered}
+                onAddConcept={(id) =>
+                  changeAttachment(id, "attach")
+                }
+              />
+            </Card.Body>
+          </Card.Root>
+
+          {/* Attached Concepts */}
+          <Card.Root
+            bg="#EEF3FA"
+            border="1px solid"
+            borderColor="#D6E1F0"
+            borderRadius="xl"
+            shadow="sm"
+          >
+            <Card.Header pb={2}>
+              <HStack justify="space-between">
+                <Heading size="md" color="gray.800">
+                  Attached Concepts
+                </Heading>
+
+                <Badge colorPalette="blue">
+                  {attached.length}
+                </Badge>
+              </HStack>
+            </Card.Header>
+
+            <Card.Body>
+              <AttachedConcepts
+                Concepts={attached}
+                onRemoveConcept={(id) =>
+                  changeAttachment(id, "remove")
+                }
+              />
+            </Card.Body>
+          </Card.Root>
+
+          {/* Save Button */}
           <Button
-            colorPalette="blue"
+            colorPalette="green"
+            size="lg"
+            borderRadius="lg"
             onClick={saveChanges}
             loading={saving}
             disabled={!selected}

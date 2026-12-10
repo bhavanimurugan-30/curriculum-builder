@@ -1,5 +1,6 @@
 
 import {
+  Box,
   Card,
   Heading,
   SimpleGrid,
@@ -49,44 +50,76 @@ function SummaryCards() {
     {
       title: "Total Courses",
       value: courses.length,
-      color: "blue",
+      color: "#2563EB",
+      bg: "#EFF6FF",
+      accent: "#BFDBFE",
+      label: "COURSES",
     },
     {
       title: "Total Chapters",
       value: totalChapters,
-      color: "purple",
+      color: "#9333EA",
+      bg: "#FAF5FF",
+      accent: "#E9D5FF",
+      label: "CHAPTERS",
     },
     {
       title: "Total Sections",
       value: totalSections,
-      color: "teal",
+      color: "#0F766E",
+      bg: "#F0FDFA",
+      accent: "#99F6E4",
+      label: "SECTIONS",
     },
     {
       title: "Concept Attachments",
       value: totalConcepts,
-      color: "orange",
+      color: "#C2410C",
+      bg: "#FFF7ED",
+      accent: "#FED7AA",
+      label: "CONCEPTS",
     },
   ];
 
   return (
-    <SimpleGrid columns={{ base: 1, sm: 2, xl: 4 }} gap={4}>
+    <SimpleGrid columns={{ base: 1, sm: 2, xl: 4 }} gap={5}>
       {items.map((item) => (
         <Card.Root
           key={item.title}
-          bg="white"
+          bg={item.bg}
           border="1px solid"
-          borderColor="gray.200"
-          shadow="sm"
+          borderColor={item.accent}
+          borderRadius="xl"
           overflow="hidden"
+          shadow="sm"
+          transition="all 0.2s"
+          _hover={{ transform: "translateY(-4px)", shadow: "md" }}
         >
-          <Card.Body gap={2}>
-            <Text color="gray.600" fontWeight="medium">
-              {item.title}
-            </Text>
+          <Card.Body gap={3} p={5}>
+            <Box
+              bg={item.accent}
+              px={3}
+              py={1}
+              borderRadius="full"
+              alignSelf="flex-start"
+            >
+              <Text
+                color={item.color}
+                fontSize="xs"
+                fontWeight="bold"
+                letterSpacing="wide"
+              >
+                {item.label}
+              </Text>
+            </Box>
 
-            <Heading size="2xl" color={`${item.color}.600`}>
+            <Heading size="2xl" color={item.color}>
               {item.value}
             </Heading>
+
+            <Text color="gray.700" fontWeight="semibold">
+              {item.title}
+            </Text>
           </Card.Body>
         </Card.Root>
       ))}
