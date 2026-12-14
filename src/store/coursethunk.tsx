@@ -45,3 +45,33 @@ export const loadInitialData = createAsyncThunk<InitialData>(
     };
   }
 );
+import {
+  createCourse,
+  updateCourse,
+  deleteCourse,
+} from "../services/courseServices";
+
+// CREATE
+export const createCourseThunk = createAsyncThunk(
+  "course/createCourse",
+  async (course: Course) => {
+    return await createCourse(course);
+  }
+);
+
+// UPDATE
+export const updateCourseThunk = createAsyncThunk(
+  "course/updateCourse",
+  async (course: Course) => {
+    return await updateCourse(course);
+  }
+);
+
+// DELETE
+export const deleteCourseThunk = createAsyncThunk(
+  "course/deleteCourse",
+  async (id: string) => {
+    await deleteCourse(id);
+    return id;
+  }
+);

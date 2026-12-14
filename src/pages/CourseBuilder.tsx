@@ -18,11 +18,10 @@ import {
 } from "@chakra-ui/react";
 
 import type { Course, Chapter, Section } from "../types/course";
-import { updateCourse } from "../services/courseServices";
 import CourseSummary from "../components/courses/CourseSummary";
 
 import { useAppDispatch, useAppSelector } from "../store/hooks";
-import { updateCourseState } from "../store/courseslice";
+import { updateCourseThunk } from "../store/coursethunk";
 
 type DeleteTarget =
   | { type: "chapter"; chapterId: string }
@@ -54,17 +53,14 @@ function CourseBuilder() {
   const [saveMessage, setSaveMessage] = useState("");
   const [saveError, setSaveError] = useState(false);
 
-  // Get selected course from URL
   const course = courses.find(
     (c) => c.id === courseId
   );
 
-  // Save updated course to API and Redux
+  // Save updated course using Redux Async Thunk
   async function save(updated: Course) {
     try {
-      await updateCourse(updated);
-
-      dispatch(updateCourseState(updated));
+      await dispatch(updateCourseThunk(updated)).unwrap();
 
       setSaveError(false);
       setSaveMessage("Changes saved successfully.");

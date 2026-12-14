@@ -15,9 +15,7 @@ import {
 
 import { useAppSelector, useAppDispatch } from "../store/hooks";
 
-import { deleteCourse as deleteCourseAction } from "../store/courseslice";
-
-import { deleteCourse as deleteCourseApi } from "../services/courseServices";
+import { deleteCourseThunk } from "../store/coursethunk";
 
 import type { Course } from "../types/course";
 
@@ -35,6 +33,7 @@ function Courses() {
   const [deleteId, setDeleteId] = useState<string | null>(null);
   const [errorMessage, setErrorMessage] = useState("");
   const [editingCourse, setEditingCourse] = useState<Course | null>(null);
+  const [deleting, setDeleting] = useState(false);
 
   const filtered = courses.filter((course) =>
     course.title.toLowerCase().includes(search.toLowerCase())
@@ -43,23 +42,27 @@ function Courses() {
   async function confirmDelete() {
     if (!deleteId) return;
 
-    try {
-      await deleteCourseApi(deleteId);
+    setDeleting(true);
+    setErrorMessage("");
 
-      dispatch(deleteCourseAction(deleteId));
+    try {
+      await dispatch(deleteCourseThunk(deleteId)).unwrap();
 
       if (editingCourse?.id === deleteId) {
         setEditingCourse(null);
       }
 
       setDeleteId(null);
-      setErrorMessage("");
-    } catch {
+    } catch (error) {
+      console.error("Delete course error:", error);
+
       setErrorMessage(
-        "Could not delete course. Check JSON Server."
+        "Could not delete course. Please check the backend."
       );
 
       setDeleteId(null);
+    } finally {
+      setDeleting(false);
     }
   }
 
@@ -106,20 +109,20 @@ function Courses() {
         </HStack>
 
         {filtered.length ? (
-         <SimpleGrid columns={1} gap={3}> 
+          <SimpleGrid columns={1} gap={3}>
             {filtered.map((course) => (
               <CourseCard
                 key={course.id}
                 course={course}
                 onEdit={(selectedCourse: Course) => {
-  setEditingCourse(selectedCourse);
-  setErrorMessage("");
-  window.scrollTo({
-    top: 0,
-    behavior: "smooth",
-  });
-}}
-                
+                  setEditingCourse(selectedCourse);
+                  setErrorMessage("");
+
+                  window.scrollTo({
+                    top: 0,
+                    behavior: "smooth",
+                  });
+                }}
                 onDelete={(id) => {
                   setDeleteId(id);
                   setErrorMessage("");
@@ -137,7 +140,9 @@ function Courses() {
       <Dialog.Root
         open={deleteId !== null}
         onOpenChange={(e) => {
-          if (!e.open) setDeleteId(null);
+          if (!e.open && !deleting) {
+            setDeleteId(null);
+          }
         }}
         role="alertdialog"
       >
@@ -159,6 +164,7 @@ function Courses() {
             <Dialog.Footer>
               <Button
                 variant="outline"
+                disabled={deleting}
                 onClick={() => setDeleteId(null)}
               >
                 Cancel
@@ -166,6 +172,7 @@ function Courses() {
 
               <Button
                 colorPalette="red"
+                loading={deleting}
                 onClick={confirmDelete}
               >
                 Delete

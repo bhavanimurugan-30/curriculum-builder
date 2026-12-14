@@ -8,7 +8,12 @@ import type {
   Concept,
 } from "../types/course";
 
-import { loadInitialData } from "./coursethunk";
+import {
+  loadInitialData,
+  createCourseThunk,
+  updateCourseThunk,
+  deleteCourseThunk,
+} from "./coursethunk";
 
 interface CourseState {
   courses: Course[];
@@ -156,9 +161,11 @@ const courseSlice = createSlice({
       } = action.payload;
 
       const course = state.courses.find(c => c.id === courseId);
+
       const chapter = course?.chapters.find(
         ch => ch.id === chapterId
       );
+
       const section = chapter?.sections.find(
         s => s.id === sectionId
       );
@@ -185,9 +192,11 @@ const courseSlice = createSlice({
       } = action.payload;
 
       const course = state.courses.find(c => c.id === courseId);
+
       const chapter = course?.chapters.find(
         ch => ch.id === chapterId
       );
+
       const section = chapter?.sections.find(
         s => s.id === sectionId
       );
@@ -200,23 +209,22 @@ const courseSlice = createSlice({
     },
   },
 
-  // API handling using Redux Thunk
+  // Handle API calls using Async Thunks
   extraReducers: (builder) => {
     builder
 
-      // API loading started
+      // INITIAL DATA
       .addCase(loadInitialData.pending, (state) => {
         state.loading = true;
         state.errors = [];
       })
 
-      // API data received successfully
       .addCase(loadInitialData.fulfilled, (state, action) => {
         state.loading = false;
 
-       if (action.payload.courses !== null) {
-  state.courses = action.payload.courses;
-}
+        if (action.payload.courses !== null) {
+          state.courses = action.payload.courses;
+        }
 
         if (action.payload.concepts !== null) {
           state.concepts = action.payload.concepts;
@@ -225,10 +233,64 @@ const courseSlice = createSlice({
         state.errors = action.payload.errors;
       })
 
-      // API request failed unexpectedly
       .addCase(loadInitialData.rejected, (state) => {
         state.loading = false;
         state.errors = ["Unable to load initial data"];
+      })
+
+      // CREATE COURSE
+      .addCase(createCourseThunk.pending, (state) => {
+        state.loading = true;
+      })
+
+      .addCase(createCourseThunk.fulfilled, (state, action) => {
+        state.loading = false;
+        state.courses.push(action.payload);
+      })
+
+      .addCase(createCourseThunk.rejected, (state) => {
+        state.loading = false;
+        state.errors = ["Failed to create course"];
+      })
+
+      // UPDATE COURSE
+      .addCase(updateCourseThunk.pending, (state) => {
+        state.loading = true;
+      })
+
+      .addCase(updateCourseThunk.fulfilled, (state, action) => {
+        state.loading = false;
+
+        const index = state.courses.findIndex(
+          course => course.id === action.payload.id
+        );
+
+        if (index !== -1) {
+          state.courses[index] = action.payload;
+        }
+      })
+
+      .addCase(updateCourseThunk.rejected, (state) => {
+        state.loading = false;
+        state.errors = ["Failed to update course"];
+      })
+
+      // DELETE COURSE
+      .addCase(deleteCourseThunk.pending, (state) => {
+        state.loading = true;
+      })
+
+      .addCase(deleteCourseThunk.fulfilled, (state, action) => {
+        state.loading = false;
+
+        state.courses = state.courses.filter(
+          course => course.id !== action.payload
+        );
+      })
+
+      .addCase(deleteCourseThunk.rejected, (state) => {
+        state.loading = false;
+        state.errors = ["Failed to delete course"];
       });
   },
 });

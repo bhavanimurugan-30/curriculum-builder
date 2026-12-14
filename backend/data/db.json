@@ -157,6 +157,21 @@
           ]
         }
       ]
+    },
+    {
+      "id": "c08e3f01-5151-4cb3-b2e8-ad7e0b7b0275",
+      "title": "3",
+      "description": "4",
+      "difficultyLevel": "Beginner",
+      "competency": "5",
+      "chapters": [
+        {
+          "id": "7034e3ea-7cd8-4d03-880b-09604619248b",
+          "name": "1",
+          "description": "",
+          "sections": []
+        }
+      ]
     }
   ],
   "concepts": [

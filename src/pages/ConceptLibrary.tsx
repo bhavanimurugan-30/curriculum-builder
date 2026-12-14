@@ -14,14 +14,14 @@ import {
   Badge,
 } from "@chakra-ui/react";
 
-import { updateCourse } from "../services/courseServices";
-
 import { useAppDispatch, useAppSelector } from "../store/hooks";
 
 import {
   attachConcept,
   removeConcept,
 } from "../store/courseslice";
+
+import { updateCourseThunk } from "../store/coursethunk";
 
 import CurriculumTree from "../components/concepts/CurriculumTree";
 import ConceptSearch from "../components/concepts/ConceptSearch";
@@ -116,7 +116,7 @@ function ConceptLibrary() {
     setSaveMessage("");
   }
 
-  // Save changes
+  // Save changes using Redux Async Thunk
   async function saveChanges() {
     const course = getSelectedCourse();
 
@@ -126,16 +126,20 @@ function ConceptLibrary() {
     setSaveMessage("");
 
     try {
-      await updateCourse(course);
+      await dispatch(updateCourseThunk(course)).unwrap();
 
       setSaveStatus("success");
       setSaveMessage(
         "Concept attachments saved successfully."
       );
-    } catch {
+    } catch (error) {
+      console.error("Concept save error:", error);
+
       setSaveStatus("error");
       setSaveMessage(
-        "Could not save changes. Check that JSON Server is running."
+        error instanceof Error
+          ? error.message
+          : "Could not save concept attachments. Please check the backend server."
       );
     } finally {
       setSaving(false);
@@ -411,7 +415,7 @@ function ConceptLibrary() {
             borderRadius="lg"
             onClick={saveChanges}
             loading={saving}
-            disabled={!selected}
+            disabled={!selected || saving}
           >
             Save Changes
           </Button>

@@ -16,17 +16,12 @@ import {
   SimpleGrid,
 } from "@chakra-ui/react";
 
-import {
-  createCourse,
-  updateCourse,
-} from "../../services/courseServices";
-
 import { useAppDispatch } from "../../store/hooks";
 
 import {
-  addCourse,
-  updateCourseState as updateCourseAction,
-} from "../../store/courseslice";
+  createCourseThunk,
+  updateCourseThunk,
+} from "../../store/coursethunk";
 
 import type { Course } from "../../types/course";
 
@@ -82,20 +77,20 @@ function CourseForm({ editingCourse, onCancelEdit }: Props) {
 
     try {
       if (editingCourse) {
-        await updateCourse(course);
-        dispatch(updateCourseAction(course));
+        await dispatch(updateCourseThunk(course)).unwrap();
+
         onCancelEdit();
       } else {
-        await createCourse(course);
-        dispatch(addCourse(course));
+        await dispatch(createCourseThunk(course)).unwrap();
 
         setTitle("");
         setDescription("");
         setDifficultyLevel("Beginner");
         setCompetency("");
       }
-    } catch {
-      setError("Could not save the course. Check JSON Server.");
+    } catch (error) {
+      console.error("Course save error:", error);
+      setError("Could not save the course. Check backend.");
     } finally {
       setLoading(false);
     }
@@ -110,7 +105,6 @@ function CourseForm({ editingCourse, onCancelEdit }: Props) {
       borderRadius="2xl"
       shadow="lg"
     >
-      {/* Gradient Header */}
       <Card.Header
         bg="linear-gradient(110deg, #4338CA, #7C3AED, #9333EA)"
         color="white"
@@ -141,7 +135,6 @@ function CourseForm({ editingCourse, onCancelEdit }: Props) {
         </HStack>
       </Card.Header>
 
-      {/* Form Body */}
       <Card.Body p={{ base: 4, md: 6 }}>
         <form onSubmit={handleSubmit}>
           <Stack gap={5}>
@@ -155,7 +148,6 @@ function CourseForm({ editingCourse, onCancelEdit }: Props) {
               </Text>
             </Box>
 
-            {/* Course Title */}
             <Field.Root required>
               <Field.Label fontWeight="semibold" color="gray.700">
                 Course Title
@@ -178,7 +170,6 @@ function CourseForm({ editingCourse, onCancelEdit }: Props) {
               />
             </Field.Root>
 
-            {/* Description */}
             <Field.Root required>
               <Field.Label fontWeight="semibold" color="gray.700">
                 Course Description
@@ -202,7 +193,6 @@ function CourseForm({ editingCourse, onCancelEdit }: Props) {
               />
             </Field.Root>
 
-            {/* Difficulty and Competency */}
             <SimpleGrid columns={{ base: 1, md: 2 }} gap={5}>
               <Field.Root>
                 <Field.Label fontWeight="semibold" color="gray.700">
@@ -254,7 +244,6 @@ function CourseForm({ editingCourse, onCancelEdit }: Props) {
               </Field.Root>
             </SimpleGrid>
 
-            {/* Error Message */}
             {error && (
               <Box
                 bg="red.50"
@@ -269,7 +258,6 @@ function CourseForm({ editingCourse, onCancelEdit }: Props) {
               </Box>
             )}
 
-            {/* Action Buttons */}
             <HStack
               justify="flex-end"
               pt={3}
