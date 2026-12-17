@@ -1,5 +1,5 @@
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 import {
   Alert,
@@ -14,14 +14,10 @@ import {
   Badge,
 } from "@chakra-ui/react";
 
-import { useAppDispatch, useAppSelector } from "../store/hooks";
+import { useCourses, useUpdateCourse } from "../queries/courseQueries";
+import { useConcepts } from "../queries/conceptQueries";
 
-import {
-  attachConcept,
-  removeConcept,
-} from "../store/courseslice";
-
-import { updateCourseThunk } from "../store/coursethunk";
+import type { Course } from "../types/course";
 
 import CurriculumTree from "../components/concepts/CurriculumTree";
 import ConceptSearch from "../components/concepts/ConceptSearch";
@@ -29,26 +25,48 @@ import ConceptList from "../components/concepts/ConceptList";
 import AttachedConcepts from "../components/concepts/AttachedConcept";
 
 function ConceptLibrary() {
-  const dispatch = useAppDispatch();
+  // Fetch courses using React Query
+  const {
+    data: courses = [],
+    isLoading: coursesLoading,
+    isError: coursesError,
+  } = useCourses();
 
-  const courses = useAppSelector(
-    (state) => state.course.courses
-  );
+  // Fetch concepts using React Query
+  const {
+    data: concepts = [],
+    isLoading: conceptsLoading,
+    isError: conceptsError,
+  } = useConcepts();
 
-  const concepts = useAppSelector(
-    (state) => state.course.concepts
-  );
+  // Update course mutation
+  const updateMutation = useUpdateCourse();
 
   const [searchTerm, setSearchTerm] = useState("");
+
   const [selectedSectionId, setSelectedSectionId] =
     useState("section-1");
 
-  const [saving, setSaving] = useState(false);
+  // Local state for unsaved concept attachments
+  const [draftConceptIds, setDraftConceptIds] = useState<string[]>([]);
 
   const [saveMessage, setSaveMessage] = useState("");
   const [saveStatus, setSaveStatus] = useState<
     "success" | "error"
   >("success");
+
+  const saving = updateMutation.isPending;
+
+  // Find selected section
+  const selected = courses
+    .flatMap((course) => course.chapters)
+    .flatMap((chapter) => chapter.sections)
+    .find((section) => section.id === selectedSectionId);
+
+  // Sync draft attachments when section or server data changes
+  useEffect(() => {
+    setDraftConceptIds(selected?.conceptIds ?? []);
+  }, [selectedSectionId, courses]);
 
   // Search concepts
   const filtered = concepts.filter((concept) =>
@@ -57,15 +75,9 @@ function ConceptLibrary() {
       .includes(searchTerm.toLowerCase())
   );
 
-  // Find selected section
-  const selected = courses
-    .flatMap((course) => course.chapters)
-    .flatMap((chapter) => chapter.sections)
-    .find((section) => section.id === selectedSectionId);
-
-  // Find attached concepts
+  // Find attached concepts using local draft state
   const attached = concepts.filter((concept) =>
-    selected?.conceptIds.includes(concept.id)
+    draftConceptIds.includes(concept.id)
   );
 
   // Find selected course
@@ -79,54 +91,56 @@ function ConceptLibrary() {
     );
   }
 
-  // Find selected chapter
-  function getSelectedChapterId() {
-    const course = getSelectedCourse();
-
-    return course?.chapters.find((chapter) =>
-      chapter.sections.some(
-        (section) => section.id === selectedSectionId
-      )
-    )?.id;
-  }
-
-  // Attach or remove concept
+  // Attach or remove concept locally
   function changeAttachment(
     conceptId: string,
     type: "attach" | "remove"
   ) {
-    const course = getSelectedCourse();
-    const chapterId = getSelectedChapterId();
+    if (!selected) return;
 
-    if (!course || !chapterId) return;
+    setDraftConceptIds((previous) => {
+      if (type === "attach") {
+        if (previous.includes(conceptId)) {
+          return previous;
+        }
 
-    const payload = {
-      courseId: course.id,
-      chapterId,
-      sectionId: selectedSectionId,
-      conceptId,
-    };
+        return [...previous, conceptId];
+      }
 
-    if (type === "attach") {
-      dispatch(attachConcept(payload));
-    } else {
-      dispatch(removeConcept(payload));
-    }
+      return previous.filter((id) => id !== conceptId);
+    });
 
     setSaveMessage("");
   }
 
-  // Save changes using Redux Async Thunk
+  // Save changes using React Query
   async function saveChanges() {
     const course = getSelectedCourse();
 
-    if (!course) return;
+    if (!course || !selected) return;
 
-    setSaving(true);
     setSaveMessage("");
 
+    // Create updated course with modified concept IDs
+    const updatedCourse: Course = {
+      ...course,
+
+      chapters: course.chapters.map((chapter) => ({
+        ...chapter,
+
+        sections: chapter.sections.map((section) =>
+          section.id === selectedSectionId
+            ? {
+                ...section,
+                conceptIds: draftConceptIds,
+              }
+            : section
+        ),
+      })),
+    };
+
     try {
-      await dispatch(updateCourseThunk(course)).unwrap();
+      await updateMutation.mutateAsync(updatedCourse);
 
       setSaveStatus("success");
       setSaveMessage(
@@ -141,9 +155,18 @@ function ConceptLibrary() {
           ? error.message
           : "Could not save concept attachments. Please check the backend server."
       );
-    } finally {
-      setSaving(false);
     }
+  }
+
+  if (coursesLoading || conceptsLoading) {
+    return (
+      <Stack gap={3}>
+        <Heading size="2xl">Concept Library</Heading>
+        <Text color="gray.500">
+          Loading courses and concepts...
+        </Text>
+      </Stack>
+    );
   }
 
   return (
@@ -158,6 +181,18 @@ function ConceptLibrary() {
           Browse reusable concepts and attach them to curriculum sections.
         </Text>
       </Box>
+
+      {/* Fetch Error */}
+      {(coursesError || conceptsError) && (
+        <Alert.Root status="error" borderRadius="lg">
+          <Alert.Indicator />
+          <Alert.Content>
+            <Alert.Description>
+              Could not load courses or concepts. Please check the backend.
+            </Alert.Description>
+          </Alert.Content>
+        </Alert.Root>
+      )}
 
       {/* Summary Cards */}
       <SimpleGrid columns={{ base: 1, sm: 3 }} gap={4}>

@@ -3,7 +3,6 @@ import {
   Badge,
   Box,
   Button,
-  Card,
   Heading,
   HStack,
   Stack,
@@ -11,21 +10,22 @@ import {
 } from "@chakra-ui/react";
 
 import { useNavigate } from "react-router-dom";
-import { useAppSelector } from "../store/hooks";
 
 import SummaryCards from "../components/dashboard/SummaryCards";
 import CourseList from "../components/dashboard/CourseList";
+import { useCourses } from "../queries/courseQueries";
 
 function Dashboard() {
   const navigate = useNavigate();
 
-  const courses = useAppSelector(
-    (state) => state.course.courses
-  );
+  const {
+    data: courses = [],
+    isLoading,
+    isError,
+  } = useCourses();
 
   return (
     <Stack gap={8}>
-      {/* Dashboard Header */}
       <HStack
         justify="space-between"
         align="center"
@@ -52,28 +52,40 @@ function Dashboard() {
         </Button>
       </HStack>
 
-      {/* Summary Cards */}
-      <SummaryCards />
+      {isLoading ? (
+        <Text color="gray.500">Loading dashboard...</Text>
+      ) : isError ? (
+        <Text color="red.500">Failed to load dashboard data.</Text>
+      ) : (
+        <>
+          <SummaryCards />
 
-      {/* Recent Courses */}
-      <Box>
-        <HStack justify="space-between" mb={4}>
           <Box>
-            <Heading size="lg" color="gray.800">
-              Recent Courses
-            </Heading>
-            <Text color="gray.500" fontSize="sm" mt={1}>
-              Overview of your created courses
-            </Text>
+            <HStack justify="space-between" mb={4}>
+              <Box>
+                <Heading size="lg" color="gray.800">
+                  Recent Courses
+                </Heading>
+
+                <Text color="gray.500" fontSize="sm" mt={1}>
+                  Overview of your created courses
+                </Text>
+              </Box>
+
+              <Badge
+                colorPalette="blue"
+                px={3}
+                py={1}
+                borderRadius="full"
+              >
+                {courses.length} Courses
+              </Badge>
+            </HStack>
+
+            <CourseList />
           </Box>
-
-          <Badge colorPalette="blue" px={3} py={1} borderRadius="full">
-            {courses.length} Courses
-          </Badge>
-        </HStack>
-
-        <CourseList />
-      </Box>
+        </>
+      )}
     </Stack>
   );
 }

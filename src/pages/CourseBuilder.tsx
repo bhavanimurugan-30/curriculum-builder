@@ -20,8 +20,7 @@ import {
 import type { Course, Chapter, Section } from "../types/course";
 import CourseSummary from "../components/courses/CourseSummary";
 
-import { useAppDispatch, useAppSelector } from "../store/hooks";
-import { updateCourseThunk } from "../store/coursethunk";
+import { useCourses, useUpdateCourse } from "../queries/courseQueries";
 
 type DeleteTarget =
   | { type: "chapter"; chapterId: string }
@@ -29,13 +28,17 @@ type DeleteTarget =
   | null;
 
 function CourseBuilder() {
-  const dispatch = useAppDispatch();
-
   const { courseId } = useParams<{ courseId: string }>();
 
-  const courses = useAppSelector(
-    (state) => state.course.courses
-  );
+  // React Query: Fetch courses
+  const {
+    data: courses = [],
+    isLoading,
+    isError,
+  } = useCourses();
+
+  // React Query: Update course
+  const updateCourseMutation = useUpdateCourse();
 
   const [chapterName, setChapterName] = useState("");
   const [sectionName, setSectionName] = useState("");
@@ -53,14 +56,12 @@ function CourseBuilder() {
   const [saveMessage, setSaveMessage] = useState("");
   const [saveError, setSaveError] = useState(false);
 
-  const course = courses.find(
-    (c) => c.id === courseId
-  );
+  const course = courses.find((c) => c.id === courseId);
 
-  // Save updated course using Redux Async Thunk
+  // Save updated course using React Query Mutation
   async function save(updated: Course) {
     try {
-      await dispatch(updateCourseThunk(updated)).unwrap();
+      await updateCourseMutation.mutateAsync(updated);
 
       setSaveError(false);
       setSaveMessage("Changes saved successfully.");
@@ -146,8 +147,7 @@ function CourseBuilder() {
       updated = {
         ...course,
         chapters: course.chapters.filter(
-          (chapter) =>
-            chapter.id !== deleteTarget.chapterId
+          (chapter) => chapter.id !== deleteTarget.chapterId
         ),
       };
     } else {
@@ -158,8 +158,7 @@ function CourseBuilder() {
             ? {
                 ...chapter,
                 sections: chapter.sections.filter(
-                  (section) =>
-                    section.id !== deleteTarget.sectionId
+                  (section) => section.id !== deleteTarget.sectionId
                 ),
               }
             : chapter
@@ -169,6 +168,14 @@ function CourseBuilder() {
 
     setDeleteTarget(null);
     await save(updated);
+  }
+
+  if (isLoading) {
+    return <Text color="gray.500">Loading course...</Text>;
+  }
+
+  if (isError) {
+    return <Text color="red.500">Failed to load courses.</Text>;
   }
 
   return (
@@ -259,6 +266,7 @@ function CourseBuilder() {
                     <Button
                       colorPalette="teal"
                       onClick={addChapter}
+                      loading={updateCourseMutation.isPending}
                     >
                       Add Chapter
                     </Button>
@@ -303,8 +311,7 @@ function CourseBuilder() {
                     </Card.Title>
 
                     <Card.Description color="#A47783">
-                      {chapter.description ||
-                        "No description added"}
+                      {chapter.description || "No description added"}
                     </Card.Description>
                   </Box>
 
@@ -327,10 +334,7 @@ function CourseBuilder() {
               <Card.Body gap={3}>
                 {/* Section Header */}
                 <HStack justify="space-between">
-                  <Text
-                    fontWeight="semibold"
-                    color="#8F5365"
-                  >
+                  <Text fontWeight="semibold" color="#8F5365">
                     Sections ({chapter.sections.length})
                   </Text>
 
@@ -383,6 +387,7 @@ function CourseBuilder() {
                           <Button
                             colorPalette="blue"
                             onClick={addSection}
+                            loading={updateCourseMutation.isPending}
                           >
                             Add Section
                           </Button>
@@ -414,17 +419,11 @@ function CourseBuilder() {
                     justify="space-between"
                   >
                     <Box>
-                      <Text
-                        fontWeight="semibold"
-                        color="#416A9E"
-                      >
+                      <Text fontWeight="semibold" color="#416A9E">
                         {section.name}
                       </Text>
 
-                      <Text
-                        fontSize="sm"
-                        color="#526F99"
-                      >
+                      <Text fontSize="sm" color="#526F99">
                         {section.duration} hour(s) ·{" "}
                         {section.conceptIds.length} concepts
                       </Text>
@@ -503,6 +502,7 @@ function CourseBuilder() {
               <Button
                 colorPalette="red"
                 onClick={confirmDelete}
+                loading={updateCourseMutation.isPending}
               >
                 Remove
               </Button>

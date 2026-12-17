@@ -13,9 +13,10 @@ import {
   HStack,
 } from "@chakra-ui/react";
 
-import { useAppSelector, useAppDispatch } from "../store/hooks";
-
-import { deleteCourseThunk } from "../store/coursethunk";
+import {
+  useCourses,
+  useDeleteCourse,
+} from "../queries/courseQueries";
 
 import type { Course } from "../types/course";
 
@@ -23,30 +24,37 @@ import CourseForm from "../components/courses/CourseForm";
 import CourseCard from "../components/courses/CourseCard";
 
 function Courses() {
-  const courses = useAppSelector(
-    (state) => state.course.courses
-  );
+  // Fetch courses using React Query
+  const {
+    data: courses = [],
+    isLoading,
+    isError,
+    error,
+  } = useCourses();
 
-  const dispatch = useAppDispatch();
+  // Delete course using React Query
+  const deleteMutation = useDeleteCourse();
 
   const [search, setSearch] = useState("");
   const [deleteId, setDeleteId] = useState<string | null>(null);
   const [errorMessage, setErrorMessage] = useState("");
   const [editingCourse, setEditingCourse] = useState<Course | null>(null);
-  const [deleting, setDeleting] = useState(false);
 
+  const deleting = deleteMutation.isPending;
+
+  // Search filtering
   const filtered = courses.filter((course) =>
     course.title.toLowerCase().includes(search.toLowerCase())
   );
 
+  // Confirm delete
   async function confirmDelete() {
     if (!deleteId) return;
 
-    setDeleting(true);
     setErrorMessage("");
 
     try {
-      await dispatch(deleteCourseThunk(deleteId)).unwrap();
+      await deleteMutation.mutateAsync(deleteId);
 
       if (editingCourse?.id === deleteId) {
         setEditingCourse(null);
@@ -61,8 +69,6 @@ function Courses() {
       );
 
       setDeleteId(null);
-    } finally {
-      setDeleting(false);
     }
   }
 
@@ -76,6 +82,7 @@ function Courses() {
         </Text>
       </Stack>
 
+      {/* Error message */}
       {errorMessage && (
         <Alert.Root status="error">
           <Alert.Indicator />
@@ -87,11 +94,28 @@ function Courses() {
         </Alert.Root>
       )}
 
+      {/* Fetch error */}
+      {isError && (
+        <Alert.Root status="error">
+          <Alert.Indicator />
+          <Alert.Content>
+            <Alert.Description>
+              Could not load courses:{" "}
+              {error instanceof Error
+                ? error.message
+                : "Something went wrong"}
+            </Alert.Description>
+          </Alert.Content>
+        </Alert.Root>
+      )}
+
+      {/* Create and Edit Form */}
       <CourseForm
         editingCourse={editingCourse}
         onCancelEdit={() => setEditingCourse(null)}
       />
 
+      {/* Courses List */}
       <Stack gap={4}>
         <HStack justify="space-between" wrap="wrap">
           <Heading size="lg">
@@ -108,7 +132,15 @@ function Courses() {
           />
         </HStack>
 
-        {filtered.length ? (
+        {isLoading ? (
+          <Text color="gray.500">
+            Loading courses...
+          </Text>
+        ) : isError ? (
+          <Text color="gray.500">
+            Courses could not be loaded.
+          </Text>
+        ) : filtered.length ? (
           <SimpleGrid columns={1} gap={3}>
             {filtered.map((course) => (
               <CourseCard
@@ -137,6 +169,7 @@ function Courses() {
         )}
       </Stack>
 
+      {/* Delete Confirmation Dialog */}
       <Dialog.Root
         open={deleteId !== null}
         onOpenChange={(e) => {
@@ -173,6 +206,7 @@ function Courses() {
               <Button
                 colorPalette="red"
                 loading={deleting}
+                disabled={deleting}
                 onClick={confirmDelete}
               >
                 Delete
