@@ -9,12 +9,14 @@ import {
   Text,
 } from "@chakra-ui/react";
 
-import { useAppSelector } from "../../store/hooks";
+import { useCourses } from "../../queries/courseQueries";
 
 function CourseList() {
-  const courses = useAppSelector(
-    (state) => state.course.courses
-  );
+  const {
+    data: courses = [],
+    isLoading,
+    isError,
+  } = useCourses();
 
   const colors = [
     { bg: "#EFF6FF", accent: "#2563EB" },
@@ -22,6 +24,14 @@ function CourseList() {
     { bg: "#F0FDFA", accent: "#0F766E" },
     { bg: "#FFF7ED", accent: "#C2410C" },
   ];
+
+  if (isLoading) {
+    return <Text color="gray.500">Loading courses...</Text>;
+  }
+
+  if (isError) {
+    return <Text color="red.500">Failed to load courses.</Text>;
+  }
 
   return (
     <Stack gap={3}>

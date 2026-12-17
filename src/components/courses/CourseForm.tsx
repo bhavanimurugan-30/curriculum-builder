@@ -16,12 +16,10 @@ import {
   SimpleGrid,
 } from "@chakra-ui/react";
 
-import { useAppDispatch } from "../../store/hooks";
-
 import {
-  createCourseThunk,
-  updateCourseThunk,
-} from "../../store/coursethunk";
+  useCreateCourse,
+  useUpdateCourse,
+} from "../../queries/courseQueries";
 
 import type { Course } from "../../types/course";
 
@@ -31,7 +29,8 @@ interface Props {
 }
 
 function CourseForm({ editingCourse, onCancelEdit }: Props) {
-  const dispatch = useAppDispatch();
+  const createMutation = useCreateCourse();
+  const updateMutation = useUpdateCourse();
 
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
@@ -41,8 +40,10 @@ function CourseForm({ editingCourse, onCancelEdit }: Props) {
 
   const [competency, setCompetency] = useState("");
 
-  const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+
+  const loading =
+    createMutation.isPending || updateMutation.isPending;
 
   useEffect(() => {
     if (editingCourse) {
@@ -63,7 +64,6 @@ function CourseForm({ editingCourse, onCancelEdit }: Props) {
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
 
-    setLoading(true);
     setError("");
 
     const course: Course = {
@@ -77,11 +77,11 @@ function CourseForm({ editingCourse, onCancelEdit }: Props) {
 
     try {
       if (editingCourse) {
-        await dispatch(updateCourseThunk(course)).unwrap();
+        await updateMutation.mutateAsync(course);
 
         onCancelEdit();
       } else {
-        await dispatch(createCourseThunk(course)).unwrap();
+        await createMutation.mutateAsync(course);
 
         setTitle("");
         setDescription("");
@@ -90,9 +90,8 @@ function CourseForm({ editingCourse, onCancelEdit }: Props) {
       }
     } catch (error) {
       console.error("Course save error:", error);
+
       setError("Could not save the course. Check backend.");
-    } finally {
-      setLoading(false);
     }
   }
 
@@ -280,6 +279,7 @@ function CourseForm({ editingCourse, onCancelEdit }: Props) {
                 type="submit"
                 loading={loading}
                 disabled={
+                  loading ||
                   !title.trim() ||
                   !description.trim() ||
                   !competency.trim()

@@ -7,12 +7,13 @@ import {
   Text,
 } from "@chakra-ui/react";
 
-import { useAppSelector } from "../../store/hooks";
+import { useCourses } from "../../queries/courseQueries";
 
 function SummaryCards() {
-  const courses = useAppSelector(
-    (state) => state.course.courses
-  );
+  const {
+    data: courses = [],
+    isLoading,
+  } = useCourses();
 
   const totalChapters = courses.reduce(
     (total, course) => total + course.chapters.length,
@@ -80,6 +81,10 @@ function SummaryCards() {
       label: "CONCEPTS",
     },
   ];
+
+  if (isLoading) {
+    return <Text color="gray.500">Loading summary...</Text>;
+  }
 
   return (
     <SimpleGrid columns={{ base: 1, sm: 2, xl: 4 }} gap={5}>
